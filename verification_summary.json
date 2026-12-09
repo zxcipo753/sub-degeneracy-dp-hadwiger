@@ -1,0 +1,156 @@
+{
+  "block_packing": {
+    "completed_rank_1": 1,
+    "completed_rank_2": 917,
+    "five_vertex_rank_trials": 2048,
+    "full_hypothesis_rank_1": 1,
+    "full_hypothesis_rank_2": 0
+  },
+  "cleaning_and_completion": {
+    "deficiency_and_weight_tuples": 3,
+    "path_loss_tuples": 8,
+    "width_distributions": 12
+  },
+  "containers": {
+    "eligible_graph_rank_pairs": 110,
+    "implicit_encodings": 4690,
+    "rank_1_encodings": 79,
+    "rank_2_encodings": 286,
+    "rank_3_encodings": 16,
+    "two_links_in_one_run": 5
+  },
+  "fixed_scale": {
+    "extension_incidences": 2112,
+    "multipartite_loads": 333,
+    "positive_recursion_bounds": 30
+  },
+  "manuscript_table": [
+    [
+      "Separator retention",
+      "64 four-vertex graphs and 3 clique witnesses."
+    ],
+    [
+      "Separator extension",
+      "1376 instances, 688 cuts, 688 connected prefixes, 63 promotions."
+    ],
+    [
+      "Prefix inequality",
+      "1134 admissible ban profiles."
+    ],
+    [
+      "Dense minors",
+      "27 threshold triples, 396 connector budgets, 12 models."
+    ],
+    [
+      "Explicit containers",
+      "110 graph-rank pairs. Ranks one, two and three give 79, 286 and 16 encodings."
+    ],
+    [
+      "Implicit containers",
+      "4690 encodings, including 5 with two links in one run."
+    ],
+    [
+      "Five-vertex blocks",
+      "2048 trials. Ranks one and two give 1 and 917 completed packings."
+    ],
+    [
+      "Good nonwinning blocks",
+      "1 at rank one and 0 at rank two on five vertices."
+    ],
+    [
+      "Rank-two example",
+      "262144 vertices, 65536 disjoint bags, least eigenvalue -33 in the missing graph."
+    ],
+    [
+      "Size bound (3)",
+      "45 parameter triples."
+    ],
+    [
+      "Pivot partitions",
+      "100 mixed covers with 1119 triangles, plus 1 empty cover."
+    ],
+    [
+      "Separated tuples",
+      "9 first-layer and 27 later-layer instances."
+    ],
+    [
+      "Neighborhood overlaps",
+      "388 triangle-free graphs and 2820 oriented adjacent pairs."
+    ],
+    [
+      "Survival identity",
+      "37 rooted experiments and 132 round identities."
+    ],
+    [
+      "Conditional drift",
+      "574 passing states, 29 strict drifts, 19 positive-mass failing states."
+    ],
+    [
+      "Nine-leaf star",
+      "1 root, 4 round identities, 30 passing states, 1 positive-mass failing state."
+    ],
+    [
+      "Cleaning and completion",
+      "3 deficiency and weight tests, 8 path bounds, 12 width distributions."
+    ],
+    [
+      "Height bound (6)",
+      "6 step envelopes and 4 inversion tests."
+    ],
+    [
+      "Fixed scales",
+      "2112 extension counts, 30 positive recursion bounds, 333 part-load profiles."
+    ]
+  ],
+  "minor": {
+    "connector_budgets": 396,
+    "connector_models": 12,
+    "threshold_tuples": 27
+  },
+  "pivot_layers": {
+    "empty_covers": 1,
+    "mixed_covers": 100,
+    "mixed_triangles": 1119
+  },
+  "rank_two_block": {
+    "bags": 65536,
+    "least_eigenvalue": -33,
+    "order": 262144
+  },
+  "sampler_neighborhoods": {
+    "oriented_neighborhood_pairs": 2820,
+    "triangle_free_graphs": 388
+  },
+  "sampler_probability_spaces": {
+    "conditional_drift_states": 574,
+    "positive_mass_trim_failures": 19,
+    "rooted_experiments": 37,
+    "round_identities": 132,
+    "strict_drifts": 29
+  },
+  "sampler_star": {
+    "conditional_drift_states": 30,
+    "positive_mass_trim_failures": 1,
+    "rooted_experiments": 1,
+    "round_identities": 4
+  },
+  "separator": {
+    "clique_retention_examples": 3,
+    "connected_prefixes": 688,
+    "extension_instances": 1376,
+    "four_vertex_graphs": 64,
+    "prefix_budgets": 1134,
+    "promotions": 63,
+    "separations": 688
+  },
+  "size_bound_tuples": 45,
+  "status": "passed",
+  "tower_height": {
+    "height_envelopes": 6,
+    "inversion_tuples": 4
+  },
+  "tuple_extraction": {
+    "first_layer": 9,
+    "later_layers": 27
+  }
+}

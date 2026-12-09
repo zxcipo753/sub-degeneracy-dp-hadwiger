@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "title": "Proper correspondence coloring below the degeneracy scale for graphs with excluded clique minors",
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "name": "Peng, Qian",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": []
+      },
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Peiwei",
+          "family_name": "Wu",
+          "name": "Wu, Peiwei",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0008-3096-1669"
+            }
+          ]
+        },
+        "affiliations": []
+      }
+    ],
+    "contributors": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "name": "Peng, Qian",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": [],
+        "role": {
+          "id": "contactperson"
+        }
+      }
+    ],
+    "publication_date": "2026-12-10",
+    "version": "1.0.0",
+    "resource_type": {
+      "id": "publication-preprint"
+    },
+    "publisher": "Zenodo",
+    "rights": [
+      {
+        "id": "cc-by-4.0"
+      }
+    ],
+    "languages": [
+      {
+        "id": "eng"
+      }
+    ],
+    "subjects": [
+      {
+        "subject": "correspondence coloring"
+      },
+      {
+        "subject": "clique minors"
+      },
+      {
+        "subject": "independent sets"
+      },
+      {
+        "subject": "graph minors"
+      }
+    ],
+    "description": "<p>For every fixed &eta; &gt; 0, the proper correspondence chromatic number of a graph excluding a complete minor of order T is at most a constant times T&radic;(ln T)/(log(log* T))<sup>1/(78+&eta;)</sup>, at arbitrary order and maximum degree. Here log* is the base-two iterated logarithm. This gives a uniform little-o saving over the extremal degeneracy bound.</p><p>At order n, a Hadwiger number at most Bn/&radic;(ln n) gives a correspondence chromatic bound of order n/(log(log* n))<sup>1/13</sup> for fixed B. Contractions of disjoint connected sets yield independent-set supersaturation. Partitions of a correspondence cover into transversal boxes, local independent-set sampling, and a small-witness transfer give the arbitrary-order estimate.</p><p>Positive missing-edge density on subsets of every fixed positive order fraction also implies sublinear correspondence chromatic number. A diagonal family of balanced complete multipartite graphs shows that this density condition is sufficient but need not hold.</p>",
+    "related_identifiers": [
+      {
+        "scheme": "doi",
+        "identifier": "10.5281/zenodo.25023309",
+        "relation_type": {
+          "id": "references"
+        }
+      }
+    ]
+  },
+  "files": {
+    "enabled": true,
+    "default_preview": "sub_degeneracy_dp_hadwiger.pdf"
+  }
+}
