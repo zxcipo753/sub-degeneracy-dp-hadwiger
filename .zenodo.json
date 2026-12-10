@@ -1,17 +1,19 @@
 {
   "metadata": {
-    "title": "Proper correspondence coloring below the degeneracy scale for graphs with excluded clique minors",
+    "resource_type": {
+      "id": "publication-preprint"
+    },
     "creators": [
       {
         "person_or_org": {
           "type": "personal",
+          "name": "Peng, Qian",
           "given_name": "Qian",
           "family_name": "Peng",
-          "name": "Peng, Qian",
           "identifiers": [
             {
-              "scheme": "orcid",
-              "identifier": "0009-0009-2486-2485"
+              "identifier": "0009-0009-2486-2485",
+              "scheme": "orcid"
             }
           ]
         },
@@ -20,55 +22,22 @@
       {
         "person_or_org": {
           "type": "personal",
+          "name": "Wu, Peiwei",
           "given_name": "Peiwei",
           "family_name": "Wu",
-          "name": "Wu, Peiwei",
           "identifiers": [
             {
-              "scheme": "orcid",
-              "identifier": "0009-0008-3096-1669"
+              "identifier": "0009-0008-3096-1669",
+              "scheme": "orcid"
             }
           ]
         },
         "affiliations": []
       }
     ],
-    "contributors": [
-      {
-        "person_or_org": {
-          "type": "personal",
-          "given_name": "Qian",
-          "family_name": "Peng",
-          "name": "Peng, Qian",
-          "identifiers": [
-            {
-              "scheme": "orcid",
-              "identifier": "0009-0009-2486-2485"
-            }
-          ]
-        },
-        "affiliations": [],
-        "role": {
-          "id": "contactperson"
-        }
-      }
-    ],
-    "publication_date": "2026-12-10",
-    "version": "2.0.1",
-    "resource_type": {
-      "id": "publication-preprint"
-    },
+    "title": "Proper correspondence coloring below the degeneracy scale for graphs with excluded clique minors",
     "publisher": "Zenodo",
-    "rights": [
-      {
-        "id": "cc-by-4.0"
-      }
-    ],
-    "languages": [
-      {
-        "id": "eng"
-      }
-    ],
+    "publication_date": "2026-12-10",
     "subjects": [
       {
         "subject": "correspondence coloring"
@@ -83,16 +52,57 @@
         "subject": "graph minors"
       }
     ],
-    "description": "<p>Write D(T) = T&radic;(ln T) and u(t) = ln(max{e, log* t}), where log* is the base-two iterated logarithm. For every fixed &eta; &gt; 0, a graph with no complete minor of order T has proper correspondence chromatic number O<sub>&eta;</sub>(D(T)/u(T)<sup>1/(3+&eta;)</sup>) at arbitrary order. At order n, a Hadwiger number at most Bn/&radic;(ln n) gives O<sub>B</sub>(n/u(n)). These exponents improve the earlier 1/(78+&eta;) and 1/13, respectively. The proof counts edges at distinct colors in a fiber, protects the remaining lists, and packs connected pieces by the size of a clique minor they can supply.</p><p>A local lower bound on the number of independent sets in color neighborhoods gives O(n/&radic;(ln n)) colors. It applies to every cover of a host of clique number O(&radic;(ln n)) and to hosts of fixed positive missing-edge density in neighborhood subsets down to size exp(&radic;(ln n)/4). An uncolorable cover of fold k with k&radic;(ln n)/n tending to infinity must have a fiber in which all but o(k) colors each lie in a coherent matching clique of size &omega;(&radic;(ln n)).</p><p>Positive missing-edge density on every fixed positive order fraction suffices for sublinear correspondence colorability. Balanced complete multipartite examples show that the whole-graph missing fraction can also tend to zero in a family with sublinear correspondence chromatic number.</p>",
+    "contributors": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {
+              "identifier": "0009-0009-2486-2485",
+              "scheme": "orcid"
+            }
+          ]
+        },
+        "role": {
+          "id": "contactperson"
+        },
+        "affiliations": []
+      }
+    ],
+    "languages": [
+      {
+        "id": "eng"
+      }
+    ],
     "related_identifiers": [
       {
-        "scheme": "doi",
         "identifier": "10.5281/zenodo.25023309",
+        "scheme": "doi",
         "relation_type": {
           "id": "references"
         }
+      },
+      {
+        "identifier": "https://github.com/zxcipo753/sub-degeneracy-dp-hadwiger/releases/tag/v2.1.0",
+        "scheme": "url",
+        "relation_type": {
+          "id": "issupplementedby"
+        },
+        "resource_type": {
+          "id": "software"
+        }
       }
-    ]
+    ],
+    "version": "2.1.0",
+    "rights": [
+      {
+        "id": "cc-by-4.0"
+      }
+    ],
+    "description": "<p>Every graph with no <i>K</i><sub><i>T</i></sub> minor has proper correspondence chromatic number <i>o</i>(<i>T</i>√(ln <i>T</i>)) as <i>T</i> tends to infinity, uniformly in its order. For each fixed η &gt; 0 the saving over the degeneracy bound is a factor of (ln log* <i>T</i>)<sup>1/(3+η)</sup>, up to a constant depending on η. On <i>n</i> vertices the bound is O<sub><i>B</i></sub>(<i>n</i>/ln log* <i>n</i>) when the Hadwiger number is at most <i>Bn</i>/√(ln <i>n</i>). The proof counts conflicts at distinct colors in a fiber and packs connected pieces according to their clique minors. A host of clique number at most <i>D</i>√(ln <i>n</i>) needs only O<sub><i>D</i></sub>(<i>n</i>/√(ln <i>n</i>)) colors.</p><p>The missing-edge estimate is derived from the published Norin–Postle lemma. The local entropy theorem is derived from the Dvořák–Yepremyan criterion and proved independently in an appendix. The hereditary missing-edge corollary gives the parameter substitution into the earlier small-witness theorem. The proof also clarifies the choice of a coloring in a transversal box and the preservation of fixed branches during rerouting.</p>"
   },
   "files": {
     "enabled": true,

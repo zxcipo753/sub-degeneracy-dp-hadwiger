@@ -32,27 +32,28 @@ pdfauthor={Qian Peng and Peiwei Wu},pdfkeywords={correspondence coloring, clique
 \maketitle
 
 \begin{abstract}
-For every fixed \(\eta>0\), a graph with no \(K_T\) minor has proper
-correspondence chromatic number
-\(O_\eta(T\sqrt{\ln T}/(\ln\log^* T)^{1/(3+\eta)})\), uniformly in
-its order. At order \(n\), a Hadwiger number at most \(Bn/\sqrt{\ln n}\)
-gives the bound \(O_B(n/\ln\log^* n)\). The proof counts edges at distinct
-colors in a fiber and packs connected pieces according to the clique
-minors they supply. A second result gives \(O_D(n/\sqrt{\ln n})\) colors
-for every cover of every host of clique number at most \(D\sqrt{\ln n}\).
-Its local form forces large cliques of mutually matched colors in covers
-that obstruct this bound. Positive missing-edge density on every fixed
-positive order fraction already implies sublinear correspondence colorability.
+Every graph with no \(K_T\) minor has proper correspondence chromatic number
+\(o(T\sqrt{\ln T})\) as \(T\to\infty\), uniformly in its order. For every fixed
+\(\eta>0\) we save a factor of \((\ln\log^* T)^{1/(3+\eta)}\) over the degeneracy
+bound, up to a constant depending on \(\eta\).
+On \(n\) vertices we first prove \(O_B(n/\ln\log^* n)\) when the Hadwiger number is at
+most \(Bn/\sqrt{\ln n}\). The proof counts conflicts at distinct colors in one fiber.
+Packing connected pieces according to the clique minors they contain then reduces a graph
+of arbitrary order to a smaller graph whose degrees we can control.
+We also show that \(O_D(n/\sqrt{\ln n})\) colors suffice if the host has clique number
+at most \(D\sqrt{\ln n}\), and identify the cliques of mutually matched colors that any
+obstruction at this scale must contain.
 \end{abstract}
 
 \section*{Introduction}
-A graph excluding a \(K_T\) minor has degeneracy \(O(T\sqrt{\ln T})\)
-by the edge bounds of Kostochka and Thomason~\cite{kost,t84,t01}.
-Greedy coloring still works at this scale when each edge forbids its own
-matching between the colors at its ends. The extremal examples for the
-edge bound have order \(\Theta(T\sqrt{\ln T})\). To improve the coloring
-bound one must use the freedom to choose compatible colors on these dense
-graphs and control the cost of passing to arbitrarily large graphs.
+In correspondence coloring each edge forbids a matching between the colors at its ends.
+A graph with no \(K_T\) minor has degeneracy \(O(T\sqrt{\ln T})\) by the edge bounds of
+Kostochka and Thomason~\cite{kost,t84,t01}, so a greedy choice of colors works at that scale.
+The dense examples behind the edge bound already occur on \(\Theta(T\sqrt{\ln T})\) vertices.
+Our first task is to save colors on graphs of this order under arbitrary edge matchings.
+The second is to preserve enough of that saving when the graph has arbitrarily many vertices.
+Together they yield a factor tending to infinity over the greedy bound. A linear bound in
+\(T\) for proper correspondence coloring remains open.
 
 All graphs are finite and simple. A clique minor of order \(t\) consists
 of \(t\) disjoint nonempty connected vertex sets pairwise joined by edges.
@@ -97,21 +98,23 @@ fibers. Completing partial matchings adds constraints and is legitimate
 in the proof of Theorem~\ref{th:small}. In Theorem~\ref{th:entropy} the
 hypothesis is on the given matchings, which may be partial.
 
-The edge-dependent identifications in correspondence coloring
-\cite{dp} rule out splitting two subgraphs by a common choice of palette.
-For ordinary and list coloring, Norin, Postle and Song~\cite{nps} and
-Norin and Postle~\cite{np} used density localization and disjoint dense
-pieces to improve on degeneracy. Delcourt and Postle~\cite{del} reduced
-linear ordinary coloring to coloring small graphs. For correspondence
-coloring, the Peng--Wu reduction~\cite{reduction} retains a large
-chromatic obstruction in a highly connected induced subgraph via extension
-over separators. We give its extension proof below.
+The matchings can prevent a palette from being identified across even a short cycle.
+For example, take two colors per vertex of a four-cycle, match equal colors on three
+edges, and transpose the colors on the fourth. Following the three identity edges forces
+alternation, and the last matching forbids the resulting pair~\cite{dp}.
+For ordinary and list coloring, Norin, Postle and Song~\cite{nps} and Norin and Postle~\cite{np}
+used disjoint dense pieces to improve on the degeneracy bound. Delcourt and Postle~\cite{del}
+reduced linear ordinary coloring to a problem on small graphs. The separator extension
+argument of Peng and Wu~\cite{reduction} retains a correspondence-coloring obstruction in
+a highly connected induced subgraph. We recall its proof in Section~\ref{sec:transfer}.
 
-To avoid the heavy round cost of building compatible pairs directly by local
-sampling, we count edges at distinct roots to preserve enough low-degree colors for
-Anderson, Bernshteyn and Dhawan's theorem~\cite{abd} to color the
-triangle-free subcover. Packing pieces by minor order then controls both the
-size of a witness and its degrees after precoloring.
+A sample can leave many colors at each vertex and still leave too many conflicts for a
+proper section. We track edges incident with distinct colors in the same fiber. This lets
+us remove the remaining triangles while keeping enough colors of low external degree
+to apply Anderson, Bernshteyn and Dhawan~\cite{abd}. For the passage to arbitrary order,
+pieces that supply a larger clique minor need fewer partner pieces. Counting them separately
+by minor order bounds the size of a witness. Its degree distribution then brings the
+small-order estimate back into play (Figure~\ref{fig:route}).
 
 \begin{figure}[ht]
 \centering
@@ -119,29 +122,27 @@ size of a witness and its degrees after precoloring.
  box/.style={draw=teal!65,fill=wash,rounded corners=2pt,align=center,
              text width=3.78cm,minimum height=1.02cm,inner sep=3pt,font=\small},
  arr/.style={->,draw=ink,line width=.7pt}]
-\node[box] (m) at (0,0) {Missing edges in\\large minors};
-\node[box] (b) at (5,0) {Independent sets from\\block contractions};
-\node[box] (p) at (10,0) {Thinning in transversal\\pivot boxes};
-\node[box] (c) at (10,-1.4) {Distinct roots and\\triangle deletion};
-\node[box] (s) at (5,-1.4) {Protected lists in a\\triangle-free cover};
-\node[box] (t) at (0,-1.4) {Piece packing and\\the degree quantile};
-\draw[arr] (m)--(b); \draw[arr] (b)--(p); \draw[arr] (p)--(c);
-\draw[arr] (c)--(s); \draw[arr] (s)--(t);
+\node[box] (m) at (0,0) {Minor density and\\block contraction};
+\node[box] (b) at (5,0) {Pivot boxes and\\distinct roots};
+\node[box] (p) at (10,0) {Small-order coloring\\(Theorem~\ref{th:small})};
+\node[box] (c) at (0,-1.60) {Separator extension};
+\node[box] (s) at (5,-1.60) {Piece packing and\\the degree quantile};
+\node[box] (t) at (10,-1.60) {Arbitrary-order coloring\\(Theorem~\ref{th:global})};
+\draw[arr] (m)--(b); \draw[arr] (b)--(p);
+\draw[arr] (c)--(s); \draw[arr] (s)--(t); \draw[arr] (p)--(t);
 \end{tikzpicture}
-\caption{From a minor bound to a section. The last step uses the
-degree-sensitive estimate on the witness left after precoloring.}\label{fig:route}
+\caption{Packing bounds the order of a witness. Precoloring its highest-degree vertices
+then makes the degree-sensitive form of Theorem~\ref{th:small} applicable.}\label{fig:route}
 \end{figure}
 
-A different route to a section opens when large sets in each color
-neighborhood have many independent subsets. Bernshteyn~\cite{bern} used
-partial colorings for hosts with a fixed forbidden clique. Dvo\v{r}\'ak
-and Yepremyan~\cite[Theorems 1.1 and 2.2]{dy} formulated a criterion
-using independent-set counts in cover neighborhoods and applied it to
-constant-density random hosts. Theorem~\ref{th:entropy} gives a
-self-contained entropy criterion at order \(n\). It yields the linear
-scale \(O(T)\) on hosts of order \(\Theta(D(T))\) even when the clique
-number grows as \(O(\sqrt{\ln n})\). Theorem~\ref{th:fixed} treats missing
-edges at fixed order fractions, where no quantitative rate is assumed.
+There is a stronger conclusion when large sets in a color neighborhood have many independent
+subsets. Bernshteyn~\cite{bern} studied partial colorings for hosts of bounded clique number.
+Dvo\v{r}\'ak and Yepremyan~\cite[Theorems 1.1 and 2.2]{dy} formulated an independent-set
+criterion for a given cover and applied it to random hosts. Our Theorem~\ref{th:entropy} is a
+specialization of their criterion. Section~\ref{sec:entropy} gives the parameter substitution
+and Appendix~\ref{app:entropy} gives a direct proof. On hosts of order \(\Theta(D(T))\) it gives
+an \(O(T)\) bound even for clique number \(O(\sqrt{\ln n})\).
+Theorem~\ref{th:fixed} treats missing edges on fixed fractions of the vertex set.
 
 \section{Missing edges in large minors}\label{sec:minor}
 Fix \(B>0\) and a graph \(J\) as in Theorem~\ref{th:small}. For \(0<v\le1\) put
@@ -154,34 +155,20 @@ If \(n\ge M_B(v)\), every minor of \(J\) of order \(m\ge vn\) misses at least
 \(d_B(v)\binom m2\) edges.
 \end{lemma}
 \begin{proof}
-Suppose fewer pairs are missing. The sum of missing degrees is less than
-\(\gamma^2m(m-1)/4\). Discard the vertices of missing degree greater than \(\gamma m\).
-The remaining \(m'\ge(1-\gamma/4)m\) vertices have missing degree at most
-\(2\gamma m'\). Set
+Let \(F\) be a minor of order \(m\ge vn\), and put
 \[
- \ell=\left\lceil\frac{v\sqrt{\ln n}}{64(B+1)}\right\rceil,\qquad
- t=\floor{m'/(4\ell)} .
+ A=(B+1)/v,\qquad t=\floor{Bn/\sqrt{\ln n}}+1,\qquad
+ \ell=\floor{m/(9t)}.
 \]
-Here \(\ell\le v\sqrt{\ln n}/(32(B+1))\) and \(m\ge100\ell\).
-A random permutation gives \(t\) disjoint uniform \(\ell\)-sets. For one
-set, the expected number of outside vertices with no neighbor in it is at
-most \(m'(2\gamma)^\ell\), by sampling without replacement. Call the set bad
-if this number exceeds \(m'(2\gamma)^{\ell/2}\). It is bad with probability at
-most \((2\gamma)^{\ell/2}<1/8\). Given a particular nonbad first set, a second
-prescribed set misses it with probability at most
+From \(n\ge M_B(v)\) we have \(t\le(B+1)n/\sqrt{\ln n}\) and
+\(m/(9t)\ge\sqrt{\ln n}/(9A)>2\). In particular \(m\ge9t\) and
+\(\ell\ge\sqrt{\ln n}/(18A)\). Write \(q\) for the fraction of missing pairs in \(F\).
+If \(q<d_B(v)\), then \(70q\le\exp[-(1000A)^2]\), so
 \[
- [2(2\gamma)^{\ell/2}]^\ell\le \gamma^{\ell^2/4}\le n^{-10}.
+ 6t(70q)^{\ell^2}\le 6t\,n^{-(1000/18)^2}<1.
 \]
-Indeed \(m'-\ell\ge m'/2\), \(\gamma\le2^{-6}\), and
-\((1000(B+1)\ell/v)^2/4\ge10\ln n\).
-Deleting bad sets and one end of each remaining nonadjacent pair costs
-in expectation at most \(t/8+t^2n^{-10}<t/2\). In an outcome with at least
-\(t/2\) sets left, join a root of each to its other vertices, using one fresh
-common neighbor whenever needed. Two vertices have at least
-\(m'-2-4\gamma m'>m'/2\) common neighbors. Even reserving all original sets and
-all connectors costs at most \(t(2\ell-1)<m'/2\) vertices. The resulting
-clique minor has order at least \(t/2\ge m/(16\ell)>Bn/\sqrt{\ln n}\),
-contrary to minor transitivity.
+Norin and Postle~\cite[Lemma 3.1]{np} now give a \(K_t\) minor in \(F\).
+It would also be a minor of \(J\), whereas \(t>Bn/\sqrt{\ln n}\).
 \end{proof}
 
 \section{A finite encoding for independent-set counts}\label{sec:encoding}
@@ -404,10 +391,14 @@ the layer with probability at most \(p^{t+1}\). Their total contribution is
 \[
  p\binom nt g^tp^t\le p(\e Sg/t)^t\le p4^{-t}\le \xi p/2,
 \]
-since \(t\ge q/(8rb_0)\) and \(t\ge\log_2(4/\xi)\). The two failure
-bounds cost at most \(\xi p\) before the choice of class. Induction,
-subtracting this loss and dividing by \(q\) at each step, gives marginal
-at least \((1-j\xi)S_j/n\). The final layer proves the lemma.
+since \(t\ge q/(8rb_0)\) and \(t\ge\log_2(4/\xi)\). Together the two bounds give
+\[
+ \Pr\bigl(A_x\cap\{\text{the current box has no proper \(q\)-coloring}\}\bigr)\le\xi p .
+\]
+The private colors set aside for \(x\) only witness the existence of a coloring. The actual
+choice uses the same fixed rule for every token in the box. On a colorable box containing
+\(x\), its class is retained with probability \(1/q\). Subtracting the loss above and dividing
+by \(q\) gives marginal at least \((1-j\xi)S_j/n\) at layer \(j\), as claimed.
 \end{proof}
 
 \section{Edges at distinct roots and protected lists}\label{sec:completion}
@@ -714,10 +705,12 @@ at least \(3\kappa_i/4\ge2x\) and still has a \(K_b\) minor. Apply the
 rooted construction above with \(a=2x\), using \(b\ge6x\). Replace each visitor's
 entire first-to-last segment by its new route. Its retained prefix and
 suffix miss this piece. The paths with roots here meet it only at their
-roots. Process subsequent pieces using the current paths. A replacement
-adds vertices only in its own piece and preserves the start and hub end
-of every path. It can discard a former visit to another piece, but it
-preserves disjointness and the incidence at each designated root.
+roots. Process the next piece using the paths as they now stand. Every replacement preserves
+the start and hub end of each path and adds vertices only inside the current piece. It may
+erase an earlier visit elsewhere. In a piece already processed, every fixed local branch is
+disjoint from the visiting routes and meets its assigned path at its designated root. The
+replacement keeps that root and adds no vertex to this earlier piece, so the fixed branches
+and their adjacencies can be used at the end.
 
 Inside the hub join the ends for each common group and position, with
 all these connected sets disjoint, using at most \(P\) terminals.
@@ -772,8 +765,12 @@ a fixed power of \(\ln T\), \(D(T')=O_C(HD)\). The hypothesis and
 monotonicity of \(f\) give \(\DP(J)=O_{C,K}(HD/f(T))=o(D/p)\)
 as \(p\to\infty\), a contradiction. Thus \(z<8k\) for large \(p\).
 \end{proof}
-In particular, a linear bound \(O(T)\) on the small-order class gives
-\(O_\gamma(T(\ln T)^{3/8+\gamma})\) globally for every \(\gamma>0\).
+Under the additional hypothesis of a linear bound \(O(T)\) on the small-order class, take
+\(f(T)=\sqrt{\ln T}\). The exponent of \(\ln T\) in the conclusion is then
+\(1/2-1/(2(4+\eta))\), which tends to \(3/8\) as \(\eta\downarrow0\).
+Thus every \(3/8+\gamma\), \(\gamma>0\), is admissible, improving the \(5/12+\gamma\)
+from the transfer in~\cite[Theorem 1.1]{reduction}. For Theorem~\ref{th:global} we instead
+use the unconditional, degree-sensitive bound of Theorem~\ref{th:small}.
 
 \begin{proof}[Proof of Theorem~\ref{th:global}]
 Set \(p=u(T)^{1/(3+\eta)}\), \(k=\ceil{D/p}\), and choose
@@ -803,8 +800,10 @@ With \(R=N/k\) we obtain
 \]
 Here \(R\ge2\) eventually and \(R\le\ln T\). The small-order minor
 condition holds with \(B=2\), since \(N\ge D\), \(\ln N\le2\ln T\).
-Moreover \(1+M/k+\ln R=o(u(T))\) and \(u(T)\le u(N)\).
-Theorem~\ref{th:small} now colors the remaining fibers. This extends
+Since \(3+\epsilon/2<3+\eta\), we have \(p^{3+\epsilon/2}=o(u(T))\) and hence
+\(1+M/k+\ln R=o(u(T))\). Monotonicity gives \(u(N)\ge u(T)\).
+If \(M<k\) use greedy coloring. Otherwise \eqref{eq:degree} applies with \(L=k\)
+and gives a proper section on the remaining fibers. This extends
 the precoloring in every \(2k\)-cover, contradicting \(\DP(J)>5k\).
 Degeneracy gives the bound for the remaining finite range of \(T\).
 \end{proof}
@@ -828,72 +827,30 @@ token \(x\) and every \(U\subseteq D_x\) with \(|U|\ge \exp(\sqrt{\ln n})\),
 If every fiber has at least \(C_\eta n/\sqrt{\ln n}\) tokens, then
 \(H\) admits a proper section.
 \end{theorem}
+The following deduction identifies the precise instance of the criterion of
+Dvo\v{r}\'ak and Yepremyan~\cite[Theorem 2.2]{dy}. A direct proof, using only a random
+partial section and the local lemma, is given in Appendix~\ref{app:entropy}.
 \begin{proof}
-Put \(t=\ln n\). As~\eqref{eq:entropy} is hereditary, we can trim
-the lists to \(k=\ceil{C_\eta n/\sqrt t}\). We may take \(n\)
-large and \(k\le n\), by greedy coloring and an increase in \(C_\eta\).
-Let \(a=\min(1/32,\eta/8)\) and \(r=\floor{a\sqrt t}\).
-For \(U\subseteq D_x\), write \(s=|U|\), \(Z=i(H[U])\).
-If \(Z>n^{1/4}\), at least half its independent sets have size at least
-\(r\). Indeed there are at most \((s+1)^r\) smaller sets.
-For \(s<\exp(\sqrt t)\) their logarithmic count is at most
-\(2at<(\ln Z)/2\). For larger \(s\) it is at most
-\(2a(\ln s)^2\le(\ln Z)/2\) by~\eqref{eq:entropy}.
-In either case the smaller sets number at most \(\sqrt Z\le Z/2\).
+Let \(c=\min(1/32,\eta/8)\), \(b=\floor{c\sqrt{\ln n}}\), and
+\(\Sigma_b(s)=\sum_{0\le j\le b}\binom{s}{j}\le(s+1)^b\).
+Choose \(n\) large. In their theorem take the function
+\(b(\Delta)=\floor{c\sqrt{\ln\Delta}}\), which is \(\Delta^{o(1)}\).
+Its required fold \(\ell(n)=O_\eta(n/\sqrt{\ln n})\) is within the available fold
+for sufficiently large \(C_\eta\). Trim every fiber to \(\ell(n)\). Adjoin a disjoint
+\(K_{1,n}\) with the same fold and identity matchings, so that both the host and its external
+cover have maximum degree exactly \(n\). The new color neighborhoods are independent.
 
-Choose a partial section \(I\) uniformly from all partial sections.
-Equivalently add the edges within each fiber to \(H\) and choose a uniform
-independent set in that auxiliary graph. For a fixed \(v\), condition on
-\(L(v)\) being blank. Visit its \(k\) colors \(x\) in a fixed order.
-At each visit resample \(I\cap D_x\) conditional on everything outside
-\(D_x\). Delete from \(D_x\) any token in an occupied fiber or adjacent
-to a fixed selected token. The remaining set \(U\) meets each fiber
-at most once, so the draw is a uniform independent set of \(H[U]\).
-Each update preserves the uniform law conditional on the blank fiber.
-Later visits leave the present draw in place because the \(D_x\)'s
-are disjoint.
-
-Classify the visit before drawing. If \(Z\le n^{1/4}\), the probability
-of an empty draw is at least \(n^{-1/4}\). If \(Z>n^{1/4}\), the
-probability of drawing at least \(r\) tokens is at least \(1/2\).
-For each type use its own sequence of independent uniform random numbers.
-The next number in that sequence decides success at the actual conditional
-probability, and a fresh draw conditional on that outcome completes the
-update. Thus on reaching \(k/2\) visits of either type their successes
-dominate the first \(\floor{k/2}\) Bernoulli trials of that stream with
-the corresponding lower success probability. This comparison holds on
-each trajectory, including when the number of visits is adaptive.
-
-Take \(C_\eta\) sufficiently large that \(kr/8>n\). All the draws
-together occupy at most \(n-1\) neighboring fibers, so \(k/8\) successes
-of the second type are impossible. The binomial lower-tail bound shows
-that \(k/2\) visits of that type have probability \(\exp(-\Omega(k))\).
-With the complementary number of first-type visits, fewer than
-\(kn^{-1/4}/8\) empty draws cost at most
-\(\exp(-\Omega(kn^{-1/4}))\), by the same comparison. Each empty draw
-leaves its color available. Since \(kn^{-1/4}/8\ge\ell=\ceil{10\sqrt n}\)
-eventually, stationarity gives conditional probability \(o(1/n)\) that
-the blank fiber has fewer than \(\ell\) available colors.
-
-For the residual degree, fix \(x\in L(v)\), keep \(v\) blank, and expose
-the exterior of \(D_x\). Again let \(U\) be the eligible set. The color
-\(x\) is available precisely on the empty draw, of probability \(1/Z\).
-On that event its external neighbors in the residual cover are exactly
-\(U\), since every previously occupied fiber has been removed.
-For \(|U|\ge\sqrt n\), inequality~\eqref{eq:entropy} applies for large
-\(n\). Thus the conditional probability that \(x\) is available with
-residual degree at least \(\sqrt n\) is at most
-\(\exp[-\eta(\ln n)^2/4]\), uniformly in the exterior. Removing the
-blank conditioning for events that require a blank only reduces their
-probabilities. A union bound over \(n\) fibers and \(nk\le n^2\) tokens
-now gives a partial section with all blank lists of size at least \(\ell\)
-and residual external degree at most \(\sqrt n\).
-
-Trim each blank fiber to \(\ell\) and choose one token from it independently.
-Each conflicting edge specifies an event of probability \(\ell^{-2}\)
-and shares a variable with at most \(2\ell\sqrt n\) other events.
-Since \(\e(2\ell\sqrt n+1)<\ell^2\), the symmetric Lov\'asz local lemma
-gives a choice extending the partial section.
+Let \(F\) be any subgraph of a color neighborhood with \(s\) vertices. If
+\(s<\exp(\sqrt{\ln n})\), then \(\ln\Sigma_b(s)\le2c\ln n<(\ln n)/3\), so \(F\)
+falls below their threshold \(\Sigma_b(s)>n^{1/3}\).
+For \(s\ge\exp(\sqrt{\ln n})\),
+\(\ln\Sigma_b(s)\le2c(\ln s)^2\le(\eta/4)(\ln s)^2\).
+On an original neighborhood, \eqref{eq:entropy} therefore gives \(i(F)\ge2\Sigma_b(s)\)
+for large \(n\), since deleting edges can only increase the number of independent sets.
+On a star neighborhood the same inequality follows from \(i(F)=2^s\).
+Thus the padded assignment is \(b\)-IS-rich in the sense of~\cite{dy}. Their theorem
+gives a section, which restricts to the original host. Enlarging \(C_\eta\) and using
+greedy coloring covers the bounded values of \(n\).
 \end{proof}
 
 Call a clique of tokens in distinct fibers a \emph{coherent matching
@@ -946,12 +903,25 @@ selected fiber satisfy that bound. Every other color belongs to a
 coherent clique of size greater than \(m\sqrt{\ln n}\).
 \end{proof}
 
+Bonamy, Kelly, Nelson and Postle~\cite{bknp} bound the correspondence chromatic number in terms
+of the host maximum degree and clique number. With \(\Delta=\Theta(n)\) and
+\(\omega=\Theta(\sqrt{\ln n})\), their bound is \(O(n\sqrt{\ln\ln n/\ln n})\).
+Corollary~\ref{cor:clique} gives \(O_D(n/\sqrt{\ln n})\) throughout this range and
+also applies when only the relevant color neighborhoods have small clique number.
+
 \begin{corollary}[Hereditary missing-edge density]\label{cor:holes}
 Fix \(0<\rho\le1\). Suppose that in every open neighborhood of an
 \(n\)-vertex host \(J\), each set of size \(h\ge\exp(\sqrt{\ln n}/4)\)
 misses at least \(\rho\binom h2\) edges. Then
 \(\DP(J)=O_\rho(n/\sqrt{\ln n})\).
 \end{corollary}
+This is also the case \(d=n\), \(M=\ceil{\exp(\sqrt{\ln n}/4)}\), \(\delta=\rho\)
+of Peng and Wu~\cite[Theorem 1.3]{reduction}. Their bound is
+\[
+ O\!\left(1+d\min\left\{1,\sqrt{\frac{\ln(4/\delta)}{\ln(2+d/M)}}\right\}\right).
+\]
+Here \(\ln(2+n/M)\sim\ln n\). The following argument derives the same estimate
+within the local entropy criterion.
 \begin{proof}
 Projection of \(U\subseteq D_x\) is injective and every missing host edge
 is missing in the cover. Take \(s,b\) as in Corollary~\ref{cor:clique}.
@@ -1073,10 +1043,10 @@ quantifier. For example, among the sixteen perfect two-fold covers of a
 four-cycle with named colors, eight have two sections and eight have none.
 
 \subsection*{Finite verification}
-Table~\ref{tab:checks} records exact integer and rational tests.
-They include joint retention from the underlying class choices and the
-conditional law and residual degrees for every two-fold cover of \(K_3\)
-with partial matchings. The asymptotic estimates are proved analytically.
+Table~\ref{tab:checks} records the finite checks. For example, on a two-fold cover of
+\(K_3\) there are seven named partial matchings per edge, hence \(7^3=343\) covers.
+The program enumerates these covers and checks the conditional law of a partial section
+and the degrees left after exposure. The asymptotic estimates are proved in the text.
 
 \begin{table}[!ht]
 \centering\small
@@ -1103,9 +1073,87 @@ Cycle transport & 508 binary palettes under a full-cycle shift.\\
 \end{tabular}
 \end{table}
 
+\appendix
+\section{A direct proof of the local entropy criterion}\label{app:entropy}
+We prove Theorem~\ref{th:entropy} without a correspondence-coloring criterion from the literature.
+A uniform partial section gives two possible ways for a color to help its fiber. Its eligible
+neighborhood admits either few independent sets, giving the empty choice appreciable probability,
+or many, in which case a typical choice occupies several neighboring fibers. Since only \(n-1\)
+other fibers can be occupied, the second alternative cannot persist for too many colors.
+
+\begin{proof}[Proof of Theorem~\ref{th:entropy}]
+Put \(t=\ln n\). As~\eqref{eq:entropy} is hereditary, we can trim
+the lists to \(k=\ceil{C_\eta n/\sqrt t}\). We may take \(n\)
+large and \(k\le n\), by greedy coloring and an increase in \(C_\eta\).
+Let \(a=\min(1/32,\eta/8)\) and \(r=\floor{a\sqrt t}\).
+For \(U\subseteq D_x\), write \(s=|U|\), \(Z=i(H[U])\).
+If \(Z>n^{1/4}\), at least half its independent sets have size at least
+\(r\). Indeed there are at most \((s+1)^r\) smaller sets.
+For \(s<\exp(\sqrt t)\) their logarithmic count is at most
+\(2at<(\ln Z)/2\). For larger \(s\) it is at most
+\(2a(\ln s)^2\le(\ln Z)/2\) by~\eqref{eq:entropy}.
+In either case the smaller sets number at most \(\sqrt Z\le Z/2\).
+
+Choose a partial section \(I\) uniformly from all partial sections.
+Equivalently add the edges within each fiber to \(H\) and choose a uniform
+independent set in that auxiliary graph. For a fixed \(v\), condition on
+\(L(v)\) being blank. Visit its \(k\) colors \(x\) in a fixed order.
+At each visit resample \(I\cap D_x\) conditional on everything outside
+\(D_x\). Delete from \(D_x\) any token in an occupied fiber or adjacent
+to a fixed selected token. The remaining set \(U\) meets each fiber
+at most once, so the draw is a uniform independent set of \(H[U]\).
+Each update preserves the uniform law conditional on the blank fiber.
+Later visits leave the present draw in place because the \(D_x\)'s
+are disjoint.
+
+Classify the visit before drawing. If \(Z\le n^{1/4}\), the probability
+of an empty draw is at least \(n^{-1/4}\). If \(Z>n^{1/4}\), the
+probability of drawing at least \(r\) tokens is at least \(1/2\).
+For each type use its own sequence of independent uniform random numbers.
+The next number in that sequence decides success at the actual conditional
+probability, and a fresh draw conditional on that outcome completes the
+update. Thus on reaching \(k/2\) visits of either type their successes
+dominate the first \(\floor{k/2}\) Bernoulli trials of that stream with
+the corresponding lower success probability. This comparison holds on
+each trajectory, including when the number of visits is adaptive.
+
+Take \(C_\eta\) sufficiently large that \(kr/8>n\). All the draws
+together occupy at most \(n-1\) neighboring fibers, so \(k/8\) successes
+of the second type are impossible. The binomial lower-tail bound shows
+that \(k/2\) visits of that type have probability \(\exp(-\Omega(k))\).
+With the complementary number of first-type visits, fewer than
+\(kn^{-1/4}/8\) empty draws cost at most
+\(\exp(-\Omega(kn^{-1/4}))\), by the same comparison. Each empty draw
+leaves its color available. Since \(kn^{-1/4}/8\ge\ell=\ceil{10\sqrt n}\)
+eventually, stationarity gives conditional probability \(o(1/n)\) that
+the blank fiber has fewer than \(\ell\) available colors.
+
+For the residual degree, fix \(x\in L(v)\), keep \(v\) blank, and expose
+the exterior of \(D_x\). Again let \(U\) be the eligible set. The color
+\(x\) is available precisely on the empty draw, of probability \(1/Z\).
+On that event its external neighbors in the residual cover are exactly
+\(U\), since every previously occupied fiber has been removed.
+For \(|U|\ge\sqrt n\), inequality~\eqref{eq:entropy} applies for large
+\(n\). Thus the conditional probability that \(x\) is available with
+residual degree at least \(\sqrt n\) is at most
+\(\exp[-\eta(\ln n)^2/4]\), uniformly in the exterior. Removing the
+blank conditioning for events that require a blank only reduces their
+probabilities. A union bound over \(n\) fibers and \(nk\le n^2\) tokens
+now gives a partial section with all blank lists of size at least \(\ell\)
+and residual external degree at most \(\sqrt n\).
+
+Trim each blank fiber to \(\ell\) and choose one token from it independently.
+Each conflicting edge specifies an event of probability \(\ell^{-2}\)
+and shares a variable with at most \(2\ell\sqrt n\) other events.
+Since \(\e(2\ell\sqrt n+1)<\ell^2\), the symmetric Lov\'asz local lemma
+gives a choice extending the partial section.
+\end{proof}
+
+\begin{samepage}
 \section*{Author contributions and use of AI}
 \begingroup\raggedright
 Qian Peng and Peiwei Wu conceived the research program, posed the sub-degeneracy correspondence-coloring problem for graphs with excluded clique minors, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.\par\endgroup
+\end{samepage}
 
 \begin{thebibliography}{99}
 \small\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
@@ -1121,6 +1169,9 @@ Qian Peng and Peiwei Wu conceived the research program, posed the sub-degeneracy
 \bibitem{bt} B. Bollob\'as and A. Thomason.
 \doi{10.1007/BF01261316}{Highly linked graphs}.
 \emph{Combinatorica} \textbf{16} (1996), no.~3, 313--320.
+\bibitem{bknp} M. Bonamy, T. Kelly, P. Nelson and L. Postle.
+\doi{10.1016/j.jctb.2022.06.002}{Bounding \(\chi\) by a fraction of \(\Delta\) for graphs without large cliques}.
+\emph{J. Combin. Theory Ser. B} \textbf{157} (2022), 263--282.
 \bibitem{del} M. Delcourt and L. Postle.
 \doi{10.1090/jams/1047}{Reducing linear Hadwiger's conjecture to coloring small graphs}.
 \emph{J. Amer. Math. Soc.} \textbf{38} (2025), no.~2, 481--507.
@@ -1141,7 +1192,7 @@ Preprint, arXiv:2307.15048 (2023).
 \emph{Adv. Math.} \textbf{422} (2023), Article 109020.
 \bibitem{reduction} Q. Peng and P. Wu.
 \doi{10.5281/zenodo.25023309}{Small-witness reductions, sub-degeneracy bounds, and dyadic obstructions for correspondence coloring without clique minors}.
-Zenodo (2026). \doi{10.5281/zenodo.25023309}{doi:10.5281/zenodo.25023309}.
+Zenodo (2026), \doi{10.5281/zenodo.25023309}{doi:10.5281/zenodo.25023309}.
 \bibitem{tw} R. Thomas and P. Wollan.
 \doi{10.1016/j.ejc.2004.02.013}{An improved linear edge bound for graph linkages}.
 \emph{European J. Combin.} \textbf{26} (2005), nos.~3--4, 309--324.
