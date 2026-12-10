@@ -26,9 +26,7 @@ pdfauthor={Qian Peng and Peiwei Wu},pdfkeywords={correspondence coloring, clique
 \newcommand{\arx}[2]{\href{https://arxiv.org/abs/#1}{#2}}
 \newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
 \title{\fontsize{16}{19}\selectfont\bfseries Proper correspondence coloring below the degeneracy scale\protect\\ for graphs with excluded clique minors}
-\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.}\\[-1pt]
-\scriptsize\href{https://orcid.org/0009-0009-2486-2485}{ORCID 0009-0009-2486-2485}
-\and Peiwei Wu\\[-1pt]\scriptsize\href{https://orcid.org/0009-0008-3096-1669}{ORCID 0009-0008-3096-1669}}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}\and Peiwei Wu}
 \date{December 10, 2026}
 \begin{document}
 \maketitle
@@ -109,13 +107,10 @@ coloring, the Peng--Wu reduction~\cite{reduction} retains a large
 chromatic obstruction in a highly connected induced subgraph via extension
 over separators. We give its extension proof below.
 
-In the preceding small-order bound~\cite{previous}, obtaining two compatible
-colors per typical fiber by local sampling required a number of rounds
-of order \(m^{13}\) for a saving \(m\). A single scale of pieces then charged
-roughly a sixth power of the desired global saving, giving the exponents
-\(1/13\) and \(1/(78+\eta)\). Counting edges at distinct roots preserves enough low-degree colors for
+To avoid the heavy round cost of building compatible pairs directly by local
+sampling, we count edges at distinct roots to preserve enough low-degree colors for
 Anderson, Bernshteyn and Dhawan's theorem~\cite{abd} to color the
-triangle-free subcover. Packing pieces by minor order controls both the
+triangle-free subcover. Packing pieces by minor order then controls both the
 size of a witness and its degrees after precoloring.
 
 \begin{figure}[ht]
@@ -550,10 +545,8 @@ The trivial bound absorbs bounded orders.
 
 \section{Packing a witness at several minor orders}\label{sec:transfer}
 Write \(D=D(T)\). Separator extension retains a large correspondence
-chromatic number on a highly connected induced subgraph. The earlier
-transfer and its extension lemma are Theorem~1.1(c) and Lemma~2.1
-of~\cite{reduction}, restated as Theorem~3(c) and Lemma~7.1
-of~\cite{previous}. We recall the extension argument because the loss
+chromatic number on a highly connected induced subgraph. The basic transfer and its extension lemma appear as Theorem~1.1(c) and Lemma~2.1
+of~\cite{reduction}. We recall the extension argument because the loss
 of colors on a separator enters both transfers below. A graph is
 \(k\)-connected if it has more than \(k\) vertices and remains connected
 after deletion of fewer than \(k\) vertices.
@@ -1146,9 +1139,6 @@ Preprint, arXiv:2307.15048 (2023).
 \bibitem{nps} S. Norin, L. Postle and Z.-X. Song.
 \doi{10.1016/j.aim.2023.109020}{Breaking the degeneracy barrier for coloring graphs with no \(K_t\) minor}.
 \emph{Adv. Math.} \textbf{422} (2023), Article 109020.
-\bibitem{previous} Q. Peng and P. Wu.
-\doi{10.5281/zenodo.25026792}{Proper correspondence coloring below the degeneracy scale for graphs with excluded clique minors}.
-First edition, Zenodo (2026), \doi{10.5281/zenodo.25026792}{doi:10.5281/zenodo.25026792}.
 \bibitem{reduction} Q. Peng and P. Wu.
 \doi{10.5281/zenodo.25023309}{Small-witness reductions, sub-degeneracy bounds, and dyadic obstructions for correspondence coloring without clique minors}.
 Zenodo (2026). \doi{10.5281/zenodo.25023309}{doi:10.5281/zenodo.25023309}.

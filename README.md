@@ -1,8 +1,6 @@
 # Proper correspondence coloring below the degeneracy scale for graphs with excluded clique minors
 
-Qian Peng (corresponding author, qianpeng@student.unimelb.edu.au) and Peiwei Wu. December 10, 2026. Release **v2.0.0**. [Manuscript](sub_degeneracy_dp_hadwiger.pdf) · [TeX source](main.tex) · [Citation](CITATION.cff) · [Zenodo concept DOI, all versions](https://doi.org/10.5281/zenodo.25026791)
-
-Author identifiers in byline order. [Qian Peng, ORCID](https://orcid.org/0009-0009-2486-2485) · [Peiwei Wu, ORCID](https://orcid.org/0009-0008-3096-1669)
+Qian Peng (corresponding author, qianpeng@student.unimelb.edu.au) and Peiwei Wu. December 10, 2026. Release **v2.0.1**. [Manuscript](sub_degeneracy_dp_hadwiger.pdf) · [TeX source](main.tex) · [Citation](CITATION.cff) · [Zenodo concept DOI, all versions](https://doi.org/10.5281/zenodo.25026791)
 
 ## Results
 
@@ -13,7 +11,7 @@ Let $h(G)$ be the Hadwiger number, $D(T)=T\sqrt{\ln T}$ and $u(t)=\ln(\max\{e,\l
 3. **Local entropy and growing cliques.** For a color $x$, let $D_x$ be its external cover neighborhood. If $\ln i(H[U])\ge\eta(\ln |U|)^2$ whenever $U\subseteq D_x$ and $|U|\ge e^{\sqrt{\ln n}}$, then lists of size $C_\eta n/\sqrt{\ln n}$ suffice. This gives $\chi_{\mathrm{DP}}(J)=O_D(n/\sqrt{\ln n})$ for every host with $\omega(J)\le D\sqrt{\ln n}$. The same scale follows from a fixed positive missing-edge density on neighborhood subsets down to size $e^{\sqrt{\ln n}/4}$. In an uncolorable cover of fold $k=\omega(n/\sqrt{\ln n})$, some fiber has all but $o(k)$ colors each in a coherent matching clique of size $\omega(\sqrt{\ln n})$.
 4. **Fixed-scale missing edges.** Positive missing-edge density on every fixed positive order fraction gives $\chi_{\mathrm{DP}}(J)=o(n)$ uniformly. A diagonal family of balanced complete multipartite graphs has this coloring conclusion although its whole-graph missing fraction tends to zero.
 
-The small-order exponent rises from $1/13$ to $1$. At arbitrary order the change from $1/(78+\eta)$ to $1/(3+\eta)$ gives a factor of 26 in the limiting exponent as $\eta$ tends to zero. The unrestricted linear bound in the excluded clique-minor order remains open. [Preceding edition](https://doi.org/10.5281/zenodo.25026792) · [Small-witness reduction](https://doi.org/10.5281/zenodo.25023309)
+The small-order exponent rises from $1/13$ to $1$. At arbitrary order the change from $1/(78+\eta)$ to $1/(3+\eta)$ gives a factor of 26 in the limiting exponent as $\eta$ tends to zero. The unrestricted linear bound in the excluded clique-minor order remains open. [v1.0.0](https://doi.org/10.5281/zenodo.25026792) · [v2.0.0](https://doi.org/10.5281/zenodo.25034384) · [Small-witness reduction](https://doi.org/10.5281/zenodo.25023309)
 
 ## Reproduce the finite checks
 
