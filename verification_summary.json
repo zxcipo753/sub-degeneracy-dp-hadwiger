@@ -6,11 +6,6 @@
     "full_hypothesis_rank_1": 1,
     "full_hypothesis_rank_2": 0
   },
-  "cleaning_and_completion": {
-    "deficiency_and_weight_tuples": 3,
-    "path_loss_tuples": 8,
-    "width_distributions": 12
-  },
   "containers": {
     "eligible_graph_rank_pairs": 110,
     "implicit_encodings": 4690,
@@ -19,120 +14,127 @@
     "rank_3_encodings": 16,
     "two_links_in_one_run": 5
   },
+  "degree_quantile": {
+    "inversions": 97,
+    "top_degree_cuts": 4096
+  },
+  "distinct_roots": {
+    "collision_tuples": 49284,
+    "heavy_root_bounds": 5946,
+    "initial_joint_probabilities": 128,
+    "root_moments": 324,
+    "triangle_means": 12
+  },
+  "dyadic_counts": {
+    "activity_buckets": 443,
+    "independent_set_means": 5
+  },
+  "dyadic_sections": {
+    "verified_sections": 4
+  },
+  "entropy": {
+    "adaptive_sweeps": 4096,
+    "conditional_neighborhoods": 10938,
+    "explicit_covers": 4,
+    "independent_set_counts": 50176,
+    "partial_matching_covers": 343,
+    "ramsey_thresholds": 24
+  },
   "fixed_scale": {
     "extension_incidences": 2112,
     "multipartite_loads": 333,
     "positive_recursion_bounds": 30
   },
+  "list_protection": {
+    "assignments": 250,
+    "loads": 1023
+  },
   "manuscript_table": [
     [
-      "Separator retention",
-      "64 four-vertex graphs and 3 clique witnesses."
+      "Minor density",
+      "27 threshold triples and 12 clique models."
+    ],
+    [
+      "Containers",
+      "110 graph-rank pairs and 4690 implicit encodings."
+    ],
+    [
+      "Block contraction",
+      "2048 five-vertex packing trials."
+    ],
+    [
+      "Pivot triangles",
+      "1119 triangles in 100 mixed covers."
+    ],
+    [
+      "Distinct roots",
+      "324 conditional edge moments and 12 pivot-averaged triangle counts."
+    ],
+    [
+      "Protection of lists",
+      "250 fiber-assignment tests and 1023 rational load bounds."
     ],
     [
       "Separator extension",
-      "1376 instances, 688 cuts, 688 connected prefixes, 63 promotions."
+      "1376 instances, including 63 promotions."
     ],
     [
-      "Prefix inequality",
-      "1134 admissible ban profiles."
+      "Piece packing",
+      "15 linked models and 4160 distance bounds."
     ],
     [
-      "Dense minors",
-      "27 threshold triples, 396 connector budgets, 12 models."
+      "Degree and transfer",
+      "4096 ranked cuts and 97 inversion pairs."
     ],
     [
-      "Explicit containers",
-      "110 graph-rank pairs. Ranks one, two and three give 79, 286 and 16 encodings."
+      "Ramsey and entropy",
+      "24 Ramsey thresholds and 50176 independent-set incidence counts."
     ],
     [
-      "Implicit containers",
-      "4690 encodings, including 5 with two links in one run."
+      "Partial sections",
+      "343 covers, 10938 conditioned neighborhoods and 4096 adaptive sweeps."
     ],
     [
-      "Five-vertex blocks",
-      "2048 trials. Ranks one and two give 1 and 917 completed packings."
+      "Fixed-scale hosts",
+      "2112 extension counts and 333 multipartite profiles."
     ],
     [
-      "Good nonwinning blocks",
-      "1 at rank one and 0 at rank two on five vertices."
-    ],
-    [
-      "Rank-two example",
-      "262144 vertices, 65536 disjoint bags, least eigenvalue -33 in the missing graph."
-    ],
-    [
-      "Size bound (3)",
-      "45 parameter triples."
-    ],
-    [
-      "Pivot partitions",
-      "100 mixed covers with 1119 triangles, plus 1 empty cover."
-    ],
-    [
-      "Separated tuples",
-      "9 first-layer and 27 later-layer instances."
-    ],
-    [
-      "Neighborhood overlaps",
-      "388 triangle-free graphs and 2820 oriented adjacent pairs."
-    ],
-    [
-      "Survival identity",
-      "37 rooted experiments and 132 round identities."
-    ],
-    [
-      "Conditional drift",
-      "574 passing states, 29 strict drifts, 19 positive-mass failing states."
-    ],
-    [
-      "Nine-leaf star",
-      "1 root, 4 round identities, 30 passing states, 1 positive-mass failing state."
-    ],
-    [
-      "Cleaning and completion",
-      "3 deficiency and weight tests, 8 path bounds, 12 width distributions."
-    ],
-    [
-      "Height bound (6)",
-      "6 step envelopes and 4 inversion tests."
-    ],
-    [
-      "Fixed scales",
-      "2112 extension counts, 30 positive recursion bounds, 333 part-load profiles."
+      "Cycle transport",
+      "508 binary palettes under a full-cycle shift."
     ]
   ],
+  "matching_examples": {
+    "cycle_palettes": 508,
+    "polynomial_assignments": 2994,
+    "targeted_assignments": 18
+  },
   "minor": {
     "connector_budgets": 396,
     "connector_models": 12,
     "threshold_tuples": 27
   },
-  "pivot_layers": {
+  "packing": {
+    "assembled_models": 15,
+    "distance_tests": 4160,
+    "dyadic_overheads": 5000,
+    "routing_budgets": 132
+  },
+  "pivots": {
     "empty_covers": 1,
     "mixed_covers": 100,
     "mixed_triangles": 1119
+  },
+  "random_covers": {
+    "cycle_covers": 16,
+    "occupancy_tests": 32
   },
   "rank_two_block": {
     "bags": 65536,
     "least_eigenvalue": -33,
     "order": 262144
   },
-  "sampler_neighborhoods": {
-    "oriented_neighborhood_pairs": 2820,
-    "triangle_free_graphs": 388
-  },
-  "sampler_probability_spaces": {
-    "conditional_drift_states": 574,
-    "positive_mass_trim_failures": 19,
-    "rooted_experiments": 37,
-    "round_identities": 132,
-    "strict_drifts": 29
-  },
-  "sampler_star": {
-    "conditional_drift_states": 30,
-    "positive_mass_trim_failures": 1,
-    "rooted_experiments": 1,
-    "round_identities": 4
+  "resampling": {
+    "stationary_updates": 8
   },
   "separator": {
     "clique_retention_examples": 3,
@@ -145,9 +147,14 @@
   },
   "size_bound_tuples": 45,
   "status": "passed",
-  "tower_height": {
-    "height_envelopes": 6,
-    "inversion_tuples": 4
+  "thinning": {
+    "parameter_sets": 22,
+    "tower_inequalities": 4
+  },
+  "transfer": {
+    "density_increments": 44,
+    "exponent_profiles": 3,
+    "fixed_eta_transfers": 4
   },
   "tuple_extraction": {
     "first_layer": 9,

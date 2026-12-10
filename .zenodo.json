@@ -54,7 +54,7 @@
       }
     ],
     "publication_date": "2026-12-10",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "resource_type": {
       "id": "publication-preprint"
     },
@@ -83,7 +83,7 @@
         "subject": "graph minors"
       }
     ],
-    "description": "<p>For every fixed &eta; &gt; 0, the proper correspondence chromatic number of a graph excluding a complete minor of order T is at most a constant times T&radic;(ln T)/(log(log* T))<sup>1/(78+&eta;)</sup>, at arbitrary order and maximum degree. Here log* is the base-two iterated logarithm. This gives a uniform little-o saving over the extremal degeneracy bound.</p><p>At order n, a Hadwiger number at most Bn/&radic;(ln n) gives a correspondence chromatic bound of order n/(log(log* n))<sup>1/13</sup> for fixed B. Contractions of disjoint connected sets yield independent-set supersaturation. Partitions of a correspondence cover into transversal boxes, local independent-set sampling, and a small-witness transfer give the arbitrary-order estimate.</p><p>Positive missing-edge density on subsets of every fixed positive order fraction also implies sublinear correspondence chromatic number. A diagonal family of balanced complete multipartite graphs shows that this density condition is sufficient but need not hold.</p>",
+    "description": "<p>Write D(T) = T&radic;(ln T) and u(t) = ln(max{e, log* t}), where log* is the base-two iterated logarithm. For every fixed &eta; &gt; 0, a graph with no complete minor of order T has proper correspondence chromatic number O<sub>&eta;</sub>(D(T)/u(T)<sup>1/(3+&eta;)</sup>) at arbitrary order. At order n, a Hadwiger number at most Bn/&radic;(ln n) gives O<sub>B</sub>(n/u(n)). These exponents improve the earlier 1/(78+&eta;) and 1/13, respectively. The proof counts edges at distinct colors in a fiber, protects the remaining lists, and packs connected pieces by the size of a clique minor they can supply.</p><p>A local lower bound on the number of independent sets in color neighborhoods gives O(n/&radic;(ln n)) colors. It applies to every cover of a host of clique number O(&radic;(ln n)) and to hosts of fixed positive missing-edge density in neighborhood subsets down to size exp(&radic;(ln n)/4). An uncolorable cover of fold k with k&radic;(ln n)/n tending to infinity must have a fiber in which all but o(k) colors each lie in a coherent matching clique of size &omega;(&radic;(ln n)).</p><p>Positive missing-edge density on every fixed positive order fraction suffices for sublinear correspondence colorability. Balanced complete multipartite examples show that the whole-graph missing fraction can also tend to zero in a family with sublinear correspondence chromatic number.</p>",
     "related_identifiers": [
       {
         "scheme": "doi",

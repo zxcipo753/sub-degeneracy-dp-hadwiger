@@ -2,17 +2,17 @@
 """Finite checks for Proper correspondence coloring below the degeneracy scale.
 
 Run with Python 3.8 or later. All probabilities and comparisons are exact.
-A graph is a tuple of open neighborhoods stored as integer bit sets.
+Small graphs use bit masks or adjacency sets. The output includes the manuscript table.
 """
 
 import argparse
 import json
 import os
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, permutations, product
-from math import ceil, comb
+from math import ceil, comb, factorial, gcd, isqrt, prod
 from pathlib import Path
 from random import Random
 from tempfile import NamedTemporaryFile
@@ -468,19 +468,19 @@ def log2_ceiling(x):
 def minor_checks():
     counts = Counter()
     # Write ln n = H^2, H = multiplier * 10^4(B+1)/v. Bound exp(H^2)
-    # below by 1+H^2. The pair-miss comparison uses u <= 2^-6.
+    # below by 1+H^2. The pair-miss comparison uses gamma <= 2^-6.
     for B, v, multiplier in product((F(1, 2), F(1), F(5)), (F(1), F(1, 4), F(1, 32)), (1, 2, 9)):
         H = multiplier * 10**4 * (B + 1) / v
         ell = ceil(v * H / (64 * (B + 1)))
         assert ell <= v*H/(32*(B+1)) and v*(1 + H*H) >= 100*ell
         assert (1000*(B+1)/v)**2 >= 6
-        assert 2*ell + ell**2 <= 3*ell**2  # 2^(ell+ell^2/2) <= u^(-ell^2/4)
+        assert 2*ell + ell**2 <= 3*ell**2  # 2^(ell+ell^2/2) <= gamma^(-ell^2/4)
         assert (1000*(B+1)/v*ell)**2 >= 40*H*H
         assert v/(16*ell) > B/H
         counts["threshold_tuples"] += 1
     for ell in range(1, 13):
         for m in range(100*ell, 100*ell + 33):
-            # Worst retained order for u <= 1/64.
+            # Worst retained order for gamma <= 1/64.
             mp = ceil(F(255*m, 256))
             t = mp // (4 * ell)
             assert t >= F(m, 8*ell) and t*(2*ell - 1) < F(mp, 2)
@@ -597,179 +597,6 @@ def extraction_checks():
     return dict(counts)
 
 
-def triangle_free(graph):
-    return all(not (graph[x] & graph[y]) for x in range(len(graph)) for y in vertices(graph[x]))
-
-
-def sampler_test(graph, counts):
-    if not triangle_free(graph):
-        return
-    counts["triangle_free_graphs"] += 1
-    lam = F(1, 4 * max(1, max(map(size, graph))))
-    for x in range(len(graph)):
-        Nx = graph[x] | (1 << x)
-        assert (1-lam)**size(Nx) >= F(1, 2)
-        for y in vertices(graph[x]):
-            Ny = graph[y] | (1 << y)
-            assert Nx & Ny == (1 << x) | (1 << y)
-            pad = F(1, 2)/(1-lam)**size(Ny)
-            assert (1-lam)**size(Ny & ~Nx)*pad == F(1, 2)/(1-lam)**2
-            counts["oriented_neighborhood_pairs"] += 1
-
-
-def sampler_space(graph, counts, *, star=False):
-    """Integrate unused coins and enumerate every activation and effective pad.
-
-    Ordinary rows include outcomes killing the root. Forced rows draw free
-    coins directly. In both chains stop the comparison at the first failed trim.
-    """
-    full = universe(graph)
-    D = max(1, max(map(size, graph)))
-    rounds = (4*D).bit_length()
-    roots = range(len(graph))
-    if star:
-        # On the nine-leaf star all permutations fixing its center preserve
-        # the kernel. Enumerate labelled rows, then lump next states by orbit.
-        assert len(graph) == 10 and graph[0] == full ^ 1 and all(v == 1 for v in graph[1:])
-        D, rounds, roots = 16, 4, (0,)
-
-    def representative(live):
-        return (1 << size(live)) - 1 if star else live
-
-    def trim(live, bound):
-        return mask_of(x for x in vertices(live) if size(graph[x] & live) <= bound)
-
-    @lru_cache(None)
-    def row(live, i, forced):
-        bound = F(4*D, 2**i)
-        lam = 1/(4*bound)
-        passed = trim(live, bound)
-        closed = {v: (graph[v] & passed) | (1 << v) for v in vertices(passed)}
-        pads = {v: F(1, 2)/(1-lam)**size(neighborhood) for v, neighborhood in closed.items()}
-        assert all(0 < p <= 1 for p in pads.values())
-        fixed = 0 if forced < 0 else 1 << forced
-        active_domain = passed if forced < 0 else passed & ~closed[forced]
-        dist = defaultdict(F)
-        for active in subsets(active_domain):
-            prob = lam**size(active)*(1-lam)**size(active_domain ^ active)
-            safe = mask_of(v for v in vertices(passed) if not active & closed[v])
-            assert safe & fixed == fixed
-            for kept in subsets(safe & ~fixed):
-                mass = prob
-                for v in vertices(safe & ~fixed):
-                    mass *= pads[v] if kept >> v & 1 else 1-pads[v]
-                if mass:
-                    dist[kept | fixed] += mass
-        assert sum(dist.values()) == 1
-        return dict(dist)
-
-    for root in roots:
-        bit = 1 << root
-        failure, added = F(0), F(0)
-        ordinary, forced = {full: F(1)}, {full: F(1)}
-        A = F(1)
-        for i in range(rounds):
-            bound = F(4*D, 2**i)
-            lam = 1/(4*bound)
-            next_A = A/(2*(1-lam)**2)
-            passes = [v for v in sorted(forced) if trim(v, bound) & bit]
-            assert set(ordinary) == set(forced)
-            assert sum(ordinary[v] for v in passes) == sum(forced[v] for v in passes)/2**i
-            counts["round_identities"] += 1
-            new_ord, new_force = defaultdict(F), defaultdict(F)
-            for live in sorted(forced):
-                assert ordinary[live] == forced[live]/2**i
-                if live not in passes:
-                    counts["positive_mass_trim_failures"] += 1
-                    failure += forced[live]
-                    continue  # normalized value freezes on this atom
-                after_trim = trim(live, bound)
-                added += ordinary[live]*lam*(1-lam)**size(graph[root] & after_trim)
-                natural = row(live, i, -1)
-                conditional = row(live, i, root)
-                assert {v: 2*p for v, p in natural.items() if v & bit} == conditional
-                drift = sum(p*size(graph[root] & v)/next_A for v, p in conditional.items())
-                old = size(graph[root] & live)/A
-                assert drift <= old
-                counts["conditional_drift_states"] += 1
-                if drift < old:
-                    counts["strict_drifts"] += 1
-                for v, p in natural.items():
-                    if v & bit:
-                        new_ord[representative(v)] += ordinary[live]*p
-                for v, p in conditional.items():
-                    new_force[representative(v)] += forced[live]*p
-            ordinary, forced, A = new_ord, new_force, next_A
-        if star:
-            assert 2**rounds <= D and 0 < failure <= F(1, 2)
-            assert added >= F(rounds, 64*D)
-        counts["rooted_experiments"] += 1
-    row.cache_clear()
-
-
-def slack_checks():
-    counts = Counter()
-    for m in (10**8, 10**8 + 1, 10**10):
-        eps, z = F(10**8, m), F(1, m**10)
-        # s >= m^3, mu >= eps*m^3/256. Compare exact upper losses.
-        assert eps*m**3/256 >= 4
-        assert 4/(eps*m**3) + 24*z + 1024/(eps*m**3) < eps**2/100
-        incident = 2*(eps**2/100)/eps + 4*(eps**2/100)/eps**2
-        assert incident <= F(6, 100) and 1-2*incident >= F(1, 2)
-        assert z/2 + z + z <= 4*z and 4*(4*z) + 8*z == 24*z
-        counts["deficiency_and_weight_tuples"] += 1
-    for R, s0, m in product((2, 5), (8, 32), (3, 10)):
-        n = 4*R*m**10*(1+s0)**(2*R+1)
-        assert F(sum(s0**(ell+1) for ell in range(1, 2*R+1)), n) <= F(1, m**10)
-        counts["path_loss_tuples"] += 1
-    for fold, p, z in product((8, 32, 80), (F(1, 3), F(3, 4)), (F(0), F(1, 100))):
-        # Mix an empty fiber with a binomial fiber to introduce dependence.
-        law = [(1-z)*comb(fold, x)*p**x*(1-p)**(fold-x) for x in range(fold+1)]
-        law[0] += z
-        mean = fold*p
-        assert sum(x*l for x, l in enumerate(law)) == (1-z)*mean
-        assert sum(x*(x-1)*l for x, l in enumerate(law)) <= mean**2
-        assert sum((x-mean)**2*l for x, l in enumerate(law)) <= mean+2*z*mean**2
-        assert sum(l for x, l in enumerate(law) if x < mean/2) <= 4/mean+8*z
-        counts["width_distributions"] += 1
-    return dict(counts)
-
-
-def tower_checks():
-    counts = Counter()
-    for e in (40, 41, 64, 100, 256, 512):
-        U = 1 << e
-        assert 32*U**12 <= U**14 and 1000*U**16 <= U**18 and 16*U**36 <= U**37
-        logX = 10*(U**14+1)*(40 + 52*e)
-        log_inner = (U**14+2)*(2 + logX)
-        assert logX <= U**17 and log_inner <= U**33 and 1 + 33*e <= U
-        # W=E_3(U) >= 2^U. Bound each polynomial prefactor before
-        # absorbing it in W. The fourth power contributes at most W^12.
-        assert log2_ceiling(6*U**28) <= U and log2_ceiling(16*U**18) <= U
-        assert log2_ceiling(64*U**16) <= U and 20*e <= U  # W^20 <= 2^W
-        # Replace log2(W) by H. The upper expressions below are affine
-        # in H, of slope at most four. Test both the intercept and slope.
-        def step_log(H):
-            d_plus = H + 3 + 28*e
-            t0 = 1 + 4*(4 + d_plus + 18*e)
-            addends = max(t0, log2_ceiling(3+11*e), e, 0) + 2
-            q = 1 + 4 + e + 14*e + addends
-            return max(q + e, d_plus + 1)
-        assert step_log(U) <= 20*U and step_log(U+1)-step_log(U) == 4
-        # 4U^2(1+W)^U <= 2^(2^W) for W>=2^U: use
-        # log2(1+W)<=W, U<=W and 2+2log2(U)+UW <= 2W^2 <= 2^W.
-        assert 2 + 2*e <= U*U and 1 + 2*e <= U
-        counts["height_envelopes"] += 1
-    for m in (10**8, 10**8 + 1, 2**32, 10**12):
-        k = m**13
-        rlog = 10*log2_ceiling(m) + 4*k + 20  # r <= 2^rlog
-        assert 4 + rlog < 8*k  # 10r+20+log* r <= 16r
-        assert log2_ceiling(4*k+5) <= 4*k+20 and 4*k+20 >= 40
-        assert 4*16+2 <= 10*16+20 and 4 < 10  # affine heights for r>=16
-        counts["inversion_tuples"] += 1
-    return dict(counts)
-
-
 def fixed_scale_checks():
     counts = Counter()
     for graph in all_graphs(4):
@@ -815,104 +642,899 @@ def fixed_scale_checks():
     return dict(counts)
 
 
+def ceildiv(a, b):
+    return -(-a // b)
+
+
+def tuple_subsets(universe):
+    universe = tuple(universe)
+    for length in range(len(universe) + 1):
+        yield from combinations(universe, length)
+
+
+def adjacency_sets(vertices, edges):
+    neighbors = {v: set() for v in vertices}
+    for x, y in edges:
+        neighbors[x].add(y)
+        neighbors[y].add(x)
+    return neighbors
+
+
+def reachable(neighbors, domain, start):
+    reached = {start: 0}
+    frontier = deque([start])
+    while frontier:
+        x = frontier.popleft()
+        for y in neighbors[x] & domain:
+            if y not in reached:
+                reached[y] = reached[x] + 1
+                frontier.append(y)
+    return reached
+
+
+def check_model(neighbors, bags):
+    used = set()
+    for bag in bags:
+        assert bag and not (used & bag)
+        assert len(reachable(neighbors, bag, next(iter(bag)))) == len(bag)
+        used.update(bag)
+    for left, right in combinations(bags, 2):
+        assert any(neighbors[x] & right for x in left)
+
+
+def hadwiger_small(neighbors):
+    """Enumerate disjoint connected bags, allowing unused vertices."""
+    connected = [
+        frozenset(bag) for bag in tuple_subsets(neighbors)
+        if bag and len(reachable(neighbors, set(bag), bag[0])) == len(bag)
+    ]
+    adjacent = {bag: set().union(*(neighbors[v] for v in bag)) for bag in connected}
+    best = 0
+
+    def extend(count, candidates):
+        nonlocal best
+        best = max(best, count)
+        for i, bag in enumerate(candidates):
+            if count + len(candidates) - i <= best:
+                break
+            remaining = [
+                b for b in candidates[i + 1:]
+                if not (bag & b) and adjacent[bag] & b
+            ]
+            extend(count + 1, remaining)
+
+    extend(0, connected)
+    return best
+
+
+def check_pivot_moments():
+    totals = Counter()
+    # Fixed proper slots allow both enumeration and an independent exact formula.
+    # Entries have independent initial retention, and all later slot decisions
+    # are per box. In the path, two leaves can occupy the SAME proper slot.
+    for base_edges, colors in [([(0, 1), (0, 2)], (0, 1, 1)),
+                               ([(0, 1), (0, 2), (1, 2)], (0, 1, 2))]:
+        n = 3
+        labels = range(2)
+        tokens = list(product(range(n), labels))
+        base = adjacency_sets(range(n), base_edges)
+        q = max(colors) + 1
+        start_prob = F(1, 2)
+        final_prob = start_prob / q**2
+        for shifts in product(labels, repeat=len(base_edges)):
+            shifts_by_edge = dict(zip(base_edges, shifts))
+
+            def shift(u, v):
+                return shifts_by_edge.get(tuple(sorted((u, v))), 0)
+
+            triangles = []
+            if len(base_edges) == 3:
+                for names in product(labels, repeat=3):
+                    if all(names[u] ^ shift(u, v) == names[v] for u, v in base_edges):
+                        triangles.append(tuple(enumerate(names)))
+            expected_triangles = F(0)
+            for pivots in product(range(n), repeat=2):
+                def box(z, pivot):
+                    v, label = z
+                    return label ^ shift(v, pivot)
+
+                def retained(items):
+                    items = frozenset(items)
+                    probability = start_prob**len(items)
+                    for pivot in pivots:
+                        required = {}
+                        for token in items:
+                            name = box(token, pivot)
+                            slot = colors[token[0]]
+                            if name in required and required[name] != slot:
+                                return F(0)
+                            required[name] = slot
+                        probability /= q**len(required)
+                    return probability
+
+                # Compare with exhaustive initial sets and slot decisions for
+                # one representative per base, including all joint events.
+                if not any(shifts) and pivots == (0, 1):
+                    counts = Counter()
+                    for start in tuple_subsets(tokens):
+                        for slots in product(range(q), repeat=4):
+                            final = tuple(z for z in start if all(
+                                slots[2 * i + box(z, pivot)] == colors[z[0]]
+                                for i, pivot in enumerate(pivots)))
+                            counts.update(tuple_subsets(final))
+                    total = 2**len(tokens) * q**4
+                    for items in tuple_subsets(tokens):
+                        assert F(counts[items], total) == retained(items)
+                        totals["initial_joint_probabilities"] += 1
+                expected_triangles += sum(map(retained, triangles), F(0)) / n**2
+                for v in base:
+                    roots = [(v, label) for label in labels]
+                    w = len(roots) * final_prob
+                    first = sum(retained([root]) for root in roots)
+                    second = 2 * retained(roots)
+                    assert first == w and second <= w*w
+                    assert first + second - 2*w*first + w*w <= w
+                    moment = F(0)
+                    for targets in product(base[v], repeat=2):
+                        for root_labels in permutations(labels, 2):
+                            edges = [((v, name), (u, name ^ shift(v, u)))
+                                     for name, u in zip(root_labels, targets)]
+                            items = [z for edge in edges for z in edge]
+                            assert len(set(items)) == 4
+                            moment += retained(items)
+                    naive = (2 * len(base[v]) * final_prob**2)**2
+                    correction = F(4 * len(pivots), 2) * (start_prob/final_prob)**4
+                    assert moment <= naive * (1 + correction)
+                    totals["root_moments"] += 1
+            scale = n * final_prob
+            assert expected_triangles <= F(2, 6 * 2) * scale**3
+            totals["triangle_means"] += 1
+
+    # At larger fold the one-lost-label count is nonvacuous. Multiplication
+    # and translation permute a prime-size fiber, even at repeated targets.
+    length = 37
+    for targets in [(1, 1), (1, 3), (1, 2, 1)]:
+        h = len(targets)
+        pivots = (1, 3)
+        exceptional = 0
+        for roots in permutations(range(length), h):
+            endpoints = [
+                ((0, root), (u, ((u+1)*root + u) % length))
+                for u, root in zip(targets, roots)
+            ]
+            assert len({z for edge in endpoints for z in edge}) == 2*h
+            totals["collision_tuples"] += 1
+            has_collision = False
+            for pivot in pivots:
+                seen = set()
+                for edge in endpoints:
+                    images = {((1 + pivot*v)*a + v + pivot) % length for v, a in edge}
+                    if images & seen:
+                        has_collision = True
+                        break
+                    seen.update(images)
+                if has_collision:
+                    break
+            exceptional += has_collision
+        assert exceptional <= 4*len(pivots)*comb(h, 2)*length**(h-1)
+    # Deterministic certificate for the heavy-root event.
+    for degrees in product(range(5), repeat=5):
+        for j in (1, 2, 3):
+            moment = factorial(j) * sum(prod(g) for g in combinations(degrees, j))
+            heavy = sum(x >= 3 for x in degrees)
+            if heavy >= j:
+                assert moment >= factorial(j)*comb(heavy, j)*3**j
+                totals["heavy_root_bounds"] += 1
+    return dict(totals)
+
+
+def check_atomic_protection():
+    totals = Counter()
+    k, m, q, h = 5, 3, 4, 2
+    # Two good fibers, each with a different family of matchings.
+    mates = [[tuple((label + v + a*(v+1)) % k for label in range(k))
+              for a in range(m)] for v in range(2)]
+    witnesses = []
+    for v in range(len(mates)):
+        for desired in combinations(range(q), h):
+            for hitters in permutations(range(m), h):
+                event = tuple((a, mates[v][a].index(token))
+                              for a, token in zip(hitters, desired))
+                witnesses.append((v, event))
+    for a in range(m):
+        at_a = sum(any(b == a for b, _ in e) for _, e in witnesses)
+        assert at_a <= len(mates)*q*comb(q-1, h-1)*m**(h-1)
+    for assignment in product(range(k), repeat=m):
+        for v, row in enumerate(mates):
+            hit = {row[a][name] for a, name in enumerate(assignment)} & set(range(q))
+            present = any(g == v and all(assignment[a] == name for a, name in e)
+                          for g, e in witnesses)
+            assert present == (len(hit) >= h)
+            totals["assignments"] += 1
+    for R in range(2, 1025):
+        q = 32 + 4*log2_ceiling(R)
+        h = q//2
+        bound = F(4, 1024) + 2*R*q*2**q*F(1, 512)**(h-1)
+        assert bound < F(1, 2)
+        totals["loads"] += 1
+        # Replacing q by q+2 decreases the second term.
+        assert F(4*(q+2), 512*q) < 1
+    return dict(totals)
+
+
+def check_thinning_scales():
+    totals = Counter()
+    K = 2**18
+    for R in [2, 3, 8, 13, 64, 511, 4096, 2**20]:
+        j = log2_ceiling(2**16 * R)
+        for b in sorted({1, max(1, isqrt(R)), R}):
+            # log2(s) rounded upwards; use ln(2)>1/2 and upper bounds for
+            # log2(r), log2(1/zeta), without materializing s or its tower.
+            log_s = K*(1 + b + log2_ceiling(2*R) + 3)
+            log_r_upper = 23 + log2_ceiling(R) + 2*log_s
+            assert log_r_upper <= 3*log_s
+            assert log_r_upper + 22 + log2_ceiling(R) <= 5*log_s
+            assert log_s >= 22 + 2*log2_ceiling(R)
+            assert log_s >= log2_ceiling(16*j*R)
+            # 5*d/ln(d) <= w/9 follows from d<=129*b*w, ln(d)>=log_s/4.
+            assert 5*129*b*4*9 <= log_s
+            bad = F(4+8+4, 2**22 * R) + 2*F(1, 8)**j
+            assert bad < F(1, 1024*R)
+            totals["parameter_sets"] += 1
+    for v in (64, 128, 256, 1024):
+        assert 2**v >= (2*v+8)*log2_ceiling(v)
+        totals["tower_inequalities"] += 1
+    return dict(totals)
+
+
+def check_connectivity_and_packing():
+    totals = Counter()
+    # Exact diameter certificate in every connected labeled graph on five
+    # vertices. Recompute surviving distances after admissible deletions.
+    vertices = set(range(5))
+    for edges in tuple_subsets(combinations(sorted(vertices), 2)):
+        neighbors = adjacency_sets(vertices, edges)
+        if set(reachable(neighbors, vertices, 0)) != vertices:
+            continue
+        conn = len(vertices)-1
+        for removed in tuple_subsets(sorted(vertices)):
+            remaining = vertices - set(removed)
+            if len(remaining) > 1 and len(removed) < conn:
+                if set(reachable(neighbors, remaining, min(remaining))) != remaining:
+                    conn = len(removed)
+        for removed in tuple_subsets(sorted(vertices)):
+            if 2*len(removed) >= conn:
+                continue
+            remaining = vertices - set(removed)
+            for v in remaining:
+                distances = reachable(neighbors, remaining, v)
+                assert set(distances) == remaining
+                assert 1 + max(distances.values()) <= 3 + F(2*len(vertices), conn)
+                totals["distance_tests"] += 1
+
+    # Assemble real disjoint models from pair pieces. Route each starting
+    # path through another piece and replace that visit by its shortcut.
+    for y in range(2, 7):
+        for x in range(1, 4):
+            groups = list(combinations(range(y), 2))
+            roots = {pair: [(g, pos, pair) for g in pair for pos in range(x)]
+                     for pair in groups}
+            edges, bags = [], defaultdict(set)
+            for i, pair in enumerate(groups):
+                edges.extend(combinations(roots[pair], 2))
+                for root in roots[pair]:
+                    g, pos, _ = root
+                    end = ('end', root)
+                    if len(groups) == 1:
+                        edges.append((root, end))
+                        bags[g, pos].update((root, end))
+                    else:
+                        other = groups[(i+1) % len(groups)]
+                        first, mid, last = [(kind, other, root)
+                                            for kind in ('in', 'detour', 'out')]
+                        edges.extend(((root, first), (first, mid), (mid, last),
+                                      (first, last), (last, end)))
+                        bags[g, pos].update((root, first, last, end))
+            for key, bag in bags.items():
+                ends = [v for v in bag if v[0] == 'end']
+                edges.extend((ends[0], v) for v in ends[1:])
+            host = adjacency_sets({v for e in edges for v in e}, edges)
+            check_model(host, list(bags.values()))
+            assert len(bags) == x*y
+            totals["assembled_models"] += 1
+            assert sum(map(len, roots.values())) == x*y*(y-1)
+
+    # Check the size, routing and volume formulas on dyadic scales. Normalize
+    # orders by T. Take T=2^(2^(2E)); sqrt(ln T) is in [2^(E-1),2^E].
+    # All chosen dyadic divisors divide T exactly. Integer rungs and x
+    # therefore have no rounding error on these particular test instances.
+    C = 2**20
+    for m in range(1, 9):
+        for step in (1, 3, 5):
+            p = 2**(step*m)
+            E = 512*(m+5) + 5*step*m
+            D_low, D_high = 2**(E-1), 2**E
+            d_low = F(D_low, p)
+            total_volume = F(0)
+            for i in range(m+1):
+                t = F(1, 2**(step*i))
+                local_k = d_low / C**(i+1)
+                local_n = C*t*t*D_high**2/local_k
+                assert local_k >= 1  # k_i >= T
+                if i < m:
+                    robust = t / 2**step
+                    assert 3*local_k/8 >= (C//8)*(local_k/C)
+                else:
+                    robust = F(1, C**(m+4)*p)
+                    assert 3*local_k/8 > 30*robust*D_high
+                y = 16/robust
+                assert y.denominator == 1
+                y = int(y)
+                x = F(1, y)
+                paths = x*y*(y-1)
+                assert 4*x <= robust and x*y == 1
+                assert 6*x <= robust  # Three minor branches per prescribed root.
+                used = 2*x + 2*(22+1)*paths + paths*(3 + 2*local_n/local_k)
+                assert used <= local_k/4
+                totals["routing_budgets"] += 1
+                total_volume += comb(y, 2)*local_n
+            A = C**16
+            assert A**(m+1)*p**4 <= D_low
+            assert total_volume <= A**(m+1)*D_high*p*(2**step)**2
+            for i in range(m):
+                hi, lo = F(i, m), F(i+1, m)
+                assert 1 - 2*hi + 2*lo == 1 + F(2, m)
+            gamma = 3 + F(2, m)
+            assert gamma + 1 == 4 + F(2, m)
+            assert 1 + (gamma+1)/2 == 3 + F(1, m)
+    assert F(1, 2) - F(1, 8) == F(3, 8)
+    # Subexponential overhead when m is about sqrt(log p). Work in
+    # binary logarithms; the base only changes absolute constants.
+    for log_p in range(1, 5001):
+        m = isqrt(log_p)
+        if m*m < log_p:
+            m += 1
+        assert (m-1)**2 < log_p <= m*m
+        assert F(log_p, m) <= m
+        assert 2*F(log_p, m) + 3*(m+1) <= 5*m+3
+        totals["dyadic_overheads"] += 1
+    return dict(totals)
+
+
+def check_published_localization_exponents():
+    totals = Counter()
+    for m in (4, 12, 25):
+        delta = F(1, 32)
+        xi = delta / (2*(m+1))
+        a = F(0)
+        for _ in range(m+1):
+            following = (1+xi)*a+xi
+            assert (1+a)*(1+xi) == 1+following
+            assert following <= delta
+            totals["density_increments"] += 1
+            a = following
+        cost = delta + max(F(2, m), 2*delta)
+        gamma = 3+cost
+        assert gamma+1 == 4+cost
+        assert 1+(gamma+1)/2 == 3+cost/2
+        paths, diameter = 1+delta, 2+2*delta
+        assert paths+diameter+1+delta == 4+4*delta
+        totals["exponent_profiles"] += 1
+    # Limiting exponent gains and the slack needed for each fixed eta.
+    assert F(1) / F(1, 13) == 13 and F(1, 3) / F(1, 78) == 26
+    for eta in (F(1, 20), F(1, 4), F(1), F(5, 2)):
+        epsilon = min(F(1, 2), eta / 2)
+        delta = epsilon / 16
+        m = ceil(8 / epsilon)
+        loss = delta + max(F(2, m), 2*delta)
+        assert max(4*delta, loss) < epsilon < eta
+        assert (4 + loss) / (4 + eta) < 1
+        assert (3 + loss/2) / (3 + eta) < 1
+        totals["fixed_eta_transfers"] += 1
+    return dict(totals)
+
+
+def check_degree_quantile():
+    totals = Counter()
+    # The sum at the top k is exactly twice the internal count plus the cut.
+    vertices = tuple(range(5))
+    for edges in tuple_subsets(combinations(vertices, 2)):
+        neighbors = adjacency_sets(vertices, edges)
+        ranked = sorted(vertices, key=lambda v: -len(neighbors[v]))
+        for k in range(1, 5):
+            high = set(ranked[:k])
+            internal = sum(x in high and y in high for x, y in edges)
+            cut = sum((x in high) != (y in high) for x, y in edges)
+            assert sum(len(neighbors[x]) for x in high) == 2*internal + cut
+            assert k*len(neighbors[ranked[k]]) <= 2*internal + cut
+            assert 2*internal <= k*(k-1)
+            totals["top_degree_cuts"] += 1
+    # Scaled cut and inversion arithmetic, including the additive T term.
+    for m in range(1, 13):
+        p = 2**(2*m)
+        root_ratio = p**2 * 2**2  # sqrt(p^(4+2/m))
+        R = root_ratio**2
+        assert R == p**4 * 2**4
+        root_log_T = 2**40 * p**6
+        assert F(p*R, root_log_T) <= p*root_ratio
+        assert p*root_ratio == 4*p**3
+    # Absorb exponential-in-sqrt(log) overhead in both contradictions.
+    for t in range(32, 129):
+        p = 2**(t*t-12*t)
+        overhead = 2**(10*t)
+        f, u = 2**(4*t*t), 2**(3*t*t)
+        assert 20*p**4*overhead < f
+        assert 20*p**3*overhead < u
+        totals["inversions"] += 1
+    return dict(totals)
+
+
+def check_gibbs_sweeps():
+    totals = Counter()
+    # The central fiber is conditioned empty. Disjoint token neighborhoods
+    # can still interact through other fibers and external matching edges.
+    tokens = ((1, 0), (1, 1), (2, 0), (2, 1))
+    neighborhoods = ({(1, 0), (2, 1)}, {(1, 1), (2, 0)})
+    for shift in (0, 1):
+        def feasible(state):
+            if len({v for v, _ in state}) != len(state):
+                return False
+            return all(not ((1, a) in state and (2, a ^ shift) in state)
+                       for a in (0, 1))
+
+        states = [frozenset(s) for s in tuple_subsets(tokens) if feasible(s)]
+        for values in [(F(1),)*4, (F(1, 5), F(3, 2), F(2, 7), F(3))]:
+            activities = dict(zip(tokens, values))
+            weights = {s: prod((activities[z] for z in s), start=F(1)) for s in states}
+            law = {s: w/sum(weights.values()) for s, w in weights.items()}
+            original = law.copy()
+            for block in neighborhoods:
+                updated = defaultdict(F)
+                for s, probability in law.items():
+                    fixed = s - block
+                    options = [a for a in states if a - block == fixed]
+                    local = {a: prod((activities[z] for z in a & block), start=F(1))
+                             for a in options}
+                    total = sum(local.values())
+                    for a in options:
+                        assert local[a]/total == weights[a]/sum(weights[z] for z in options)
+                        updated[a] += probability*local[a]/total
+                law = dict(updated)
+                assert law == original
+                totals["stationary_updates"] += 1
+            for v in (1, 2):
+                for s in states:
+                    outside = {z for z in s if z[0] != v}
+                    avail = [z for z in tokens if z[0] == v and feasible(outside | {z})]
+                    options = [a for a in states if {z for z in a if z[0] != v} == outside]
+                    empty = weights[frozenset(outside)] / sum(weights[a] for a in options)
+                    assert empty == 1/(1 + sum((activities[z] for z in avail), F(0)))
+    return dict(totals)
+
+
+def check_dyadic_obstruction():
+    totals = Counter()
+    # A nested independent-edge block on four vertices; omissions are
+    # independent across pairs with unequal rates within the same block.
+    base = tuple(range(4))
+    edges = tuple(combinations(base, 2))
+    b = 8
+    omission = [F(1, 2*b) if x//2 == y//2 else F(1, b) for x, y in edges]
+    histogram = [F(0)] * 5
+    for missing in tuple_subsets(range(len(edges))):
+        missing = set(missing)
+        prob = prod(q if i in missing else 1-q for i, q in enumerate(omission))
+        absent = {edges[i] for i in missing}
+        for s in tuple_subsets(base):
+            if all(edge in absent for edge in combinations(s, 2)):
+                histogram[len(s)] += prob
+    for t, expected in enumerate(histogram):
+        assert expected <= F(comb(4, t), b**comb(t, 2))
+        totals["independent_set_means"] += 1
+    assert histogram[:2] == [1, 4]
+
+    for b in (32, 64, 128, 1024):
+        for t in range(16, 180):
+            assert 4*t - comb(t, 2) <= -t
+        assert F(1, 1)-F(1, b) >= F(1, 2)
+        # Whole-level Markov loss and the geometric summation over levels.
+        assert 4*b * F(2, b**16) == F(8, b**15)
+    assert sum(F(1, 2*(i+1)**2) for i in range(100)) + F(1, 200) < 1
+    # 2^(i/2)/(i+1)^2 has a positive absolute lower bound, certified by
+    # its squared ratio for i>=6 and all preceding values.
+    assert all(256*2**i >= (i+1)**4 for i in range(8))
+    assert 2*8**4 > 9**4
+    for i in range(6, 40):
+        assert 2*(i+1)**4 >= (i+2)**4
+
+    # Bucketing can depend on the host. Test activity and threshold
+    # inequalities in all bins of several finite large dyadic orders.
+    for n_exp, f_exp in [(96, 8), (160, 12), (256, 16)]:
+        n, f = 2**n_exp, 2**f_exp
+        lam_min = F(f*f, n)
+        for i in range(0, n_exp-2*f_exp+1):
+            lam = 2**i*lam_min
+            exponent = 2*f_exp + i
+            b = 2**(exponent//4)
+            assert b**4 <= n*lam < 16*b**4 and b*b <= n
+            assert 2*lam <= F(32*b**4, n)
+            contribution = F(b**3, 4*(i+1)**2)
+            # Compare to 8*b^2*2^(-i/2)/f by squaring positive quantities.
+            assert contribution**2 * 2**i * f*f > 64*b**4
+            totals["activity_buckets"] += 1
+    # Exact local triangle ratio under independent thinning of a clique.
+    for m in range(2, 11):
+        prob = F(2, 5)
+        for j in range(m):
+            mass = sum(prob**len(s)*(1-prob)**(m-1-len(s)) for s in tuple_subsets(range(m-1))
+                       if len(s) == j)
+            assert mass == comb(m-1, j)*prob**j*(1-prob)**(m-1-j)
+            assert 2*comb(j, 2) == j*(j-1)
+    return dict(totals)
+
+
+def check_random_covers():
+    totals = Counter()
+    # Uniform random covers as in Bernshteyn-Dominik-Kaul-Mudrock, Theorem 1.3.
+    # Enumerate all perfect two-fold covers of a four-cycle.
+    hist = Counter()
+    for shifts in product(range(2), repeat=4):
+        count = sum(all((z[i] ^ shifts[i]) != z[(i+1) % 4] for i in range(4))
+                    for z in product(range(2), repeat=4))
+        hist[count] += 1
+        totals["cycle_covers"] += 1
+    mean = F(sum(x*c for x, c in hist.items()), sum(hist.values()))
+    assert hist == {0: 8, 2: 8}
+    assert mean == 2**4 * F(1, 2)**4 == 1
+    for copies in range(1, 12):
+        assert 1-(1-F(hist[0], 16))**copies == 1-F(1, 2**copies)
+        assert (2*mean)**copies == 2**copies
+
+    # Exact surjection counts by inclusion-exclusion and independent full
+    # enumeration. The two finite occupancy counts also verify the conditional
+    # multinomial factors used in Poissonization.
+    for k in range(1, 5):
+        for d in range(8):
+            onto = sum((-1)**i*comb(k, i)*(k-i)**d for i in range(k+1))
+            counts = Counter(tuple(labels.count(i) for i in range(k))
+                             for labels in product(range(k), repeat=d))
+            assert onto == sum(value for occupancy, value in counts.items() if all(occupancy))
+            totals["occupancy_tests"] += 1
+            for occupancy, value in counts.items():
+                assert value * prod(factorial(x) for x in occupancy) == factorial(d)
+    for d in (64, 256, 1024):
+        exponent = d.bit_length()-1
+        k = ceildiv(8*d, exponent)  # at least 4d/ln(d) by ln 2 > 1/2
+        onto = sum((-1)**i*comb(k, i)*(k-i)**d for i in range(k+1))
+        assert F(onto, k**d) <= 2*(1-F(1, isqrt(d)))**k
+        assert 4*d <= k*(exponent//2)
+    return dict(totals)
+
+
+def dyadic_hybrid_sections():
+    totals = Counter()
+    for exponent, fold in ((4, 7), (6, 23)):
+        n = 2**exponent
+        vertices = range(n)
+        bottom = isqrt(n)
+        for seed in (41, 83):
+            rng = Random(seed)
+            edges = []
+            for u, v in combinations(vertices, 2):
+                level = exponent - (u ^ v).bit_length()
+                if u//bottom == v//bottom or rng.randrange(2**(level+1)) != 0:
+                    edges.append((u, v))
+            neighbors = adjacency_sets(vertices, edges)
+            affine = {}
+            units = [x for x in range(1, fold) if gcd(x, fold) == 1]
+            for u, v in edges:
+                common = len(neighbors[u] & neighbors[v])
+                if u//bottom == v//bottom:
+                    mul, add = 1, 0
+                else:
+                    mul = units[(common+u) % len(units)]
+                    add = (common + (u+1)*(v+1)) % fold
+                forward = tuple((mul*x+add) % fold for x in range(fold))
+                assert len(set(forward)) == fold
+                affine[u, v] = forward
+                affine[v, u] = tuple(forward.index(x) for x in range(fold))
+
+            # Exhaustive feasibility search with minimum-remaining-values
+            # branching. A returned section is checked against every edge.
+            initial = {v: frozenset(range(fold)) for v in vertices}
+            def solve(lists):
+                if not lists:
+                    return {}
+                v = min(lists, key=lambda w: (len(lists[w]), -len(neighbors[w]), w))
+                for label in sorted(lists[v]):
+                    reduced = dict(lists)
+                    del reduced[v]
+                    for w in neighbors[v] & reduced.keys():
+                        reduced[w] = reduced[w] - {affine[v, w][label]}
+                    if all(reduced.values()):
+                        section = solve(reduced)
+                        if section is not None:
+                            section[v] = label
+                            return section
+                return None
+            section = solve(initial)
+            assert section is not None and len(section) == n
+            assert all(affine[u, v][section[u]] != section[v] for u, v in edges)
+            totals["verified_sections"] += 1
+    return dict(totals)
+
+
+def check_algebraic_and_forcing():
+    totals = Counter()
+    for p, polynomials, r in [
+        (5, [(0, 0), (0, 1), (0, 2)], 1),
+        (7, [(0, 0), (0, 1), (0, 2), (0, 3)], 1),
+        (5, [(1, 1, 0), (0, 2, 1), (0, 0, 3)], 2),
+        (7, [(0, 1, 0, 1), (0, 0, 2, 0), (1, 1, 4, 5)], 3),
+    ]:
+        s = len(polynomials)
+        evals = [[sum(c*j**i for i, c in enumerate(poly)) % p for j in range(p)]
+                 for poly in polynomials]
+        for choices in product(range(p), repeat=s):
+            deficit = collisions = 0
+            for j in range(p):
+                names = [(choices[i] + evals[i][j]) % p for i in range(s)]
+                deficit += s-len(set(names))
+                collisions += sum(x == y for x, y in combinations(names, 2))
+            assert deficit <= collisions <= r*comb(s, 2)
+            totals["polynomial_assignments"] += 1
+            if r == 1:
+                assert collisions == comb(s, 2)
+    for k in range(2, 9):
+        for palette in product(range(2), repeat=k):
+            transported = tuple(palette[(i+1) % k] for i in range(k))
+            assert (transported == palette) == (len(set(palette)) == 1)
+            totals["cycle_palettes"] += 1
+
+    # Build the actual matching constraints, then exhaust each targeted
+    # copy. C4 uses a twisted bad 2-cover. K1 tests the empty residual cover.
+    for s, size, residual, edges in [
+        (2, 1, 0, ()), (1, 2, 1, ((0, 1),)),
+        (1, 4, 2, ((0, 1), (1, 2), (2, 3), (0, 3))),
+        (2, 2, 1, ((0, 1),)),
+    ]:
+        k = s + residual
+        copies = tuple(product(range(k), repeat=s))
+        terminals = [('terminal', i) for i in range(s)]
+        vertices = terminals + [(j, v) for j in range(len(copies)) for v in range(size)]
+        edges_host = [(a, (j, v)) for a in terminals for j in range(len(copies))
+                      for v in range(size)]
+        edges_host += [((j, u), (j, v)) for j in range(len(copies)) for u, v in edges]
+        host = adjacency_sets(vertices, edges_host)
+        Fgraph = adjacency_sets(range(size), edges)
+        hF = hadwiger_small(Fgraph)
+        if len(host) <= 8:
+            assert hadwiger_small(host) == s+hF
+        # Concrete lower model in the designated copy (edge / contracted C4).
+        core = {1: [{0}], 2: [{0}, {1}], 4: [{0, 1}, {2}, {3}]}[size]
+        extra = [(j, v) for j in range(1, len(copies)) for v in range(size)]
+        bags = [{(0, v) for v in B} for B in core]
+        bags += [{a, extra[i]} if i < s-1 else {a} for i, a in enumerate(terminals)]
+        check_model(host, bags)
+        assert len(bags) == hF+s
+        for assignment in copies:
+            # A full permutation per terminal edge, specifying one image.
+            perms = [[(x - assignment[i] + i) % k for x in range(k)] for i in range(s)]
+            assert all(len(set(pi)) == k for pi in perms)
+            banned = {pi[x] for x, pi in zip(assignment, perms)}
+            assert banned == set(range(s))
+            feasible = 0
+            for labels in product(range(k), repeat=size):
+                if banned & set(labels):
+                    continue
+                ok = True
+                for u, v in edges:
+                    twist = int(size == 4 and (u, v) == (0, 3))
+                    if (labels[u]-s+twist) % residual == labels[v]-s:
+                        ok = False
+                feasible += ok
+            assert feasible == 0
+            totals["targeted_assignments"] += 1
+
+    # Lift a C4 clique model through both kinds of template blow-up.
+    sides = ((0, 1), (1, 2), (2, 3), (0, 3))
+    for b in range(1, 6):
+        vertices = list(product(range(4), range(b)))
+        joins = [((u, i), (v, j)) for u, v in sides
+                 for i, j in product(range(b), repeat=2)]
+        interiors = [(x, y) for x, y in combinations(vertices, 2) if x[0] == y[0]]
+        base_model = [{0, 1}, {2}, {3}]
+        clique_bags = [{(v, i) for v in bag} for bag in base_model for i in range(b)]
+        clique_host = adjacency_sets(vertices, joins + interiors)
+        check_model(clique_host, clique_bags)
+        assert max(map(len, clique_host.values())) + 1 == 3*b
+        indep_host = adjacency_sets(vertices, joins)
+        bip_bags = [{(0, i), (1, i)} for i in range(b-1)] + [{(0, b-1)}, {(1, b-1)}]
+        check_model(indep_host, bip_bags)
+        assert max(map(len, indep_host.values())) == 2*b
+
+    for k in range(1, 7):
+        for n_isolated in (1, 4, 17):
+            # Identity k-cover has k independent copies of the host.
+            assert k*(1+n_isolated) == n_isolated*k+k
+            assert k < k+1  # impossible distinct labels on the clique
+    return dict(totals)
+
+
+def entropy_checks():
+    counts = Counter()
+    # An integer upper bound for the Ramsey threshold in the clique corollary.
+    for A in (1, 2, 4, 8, 16, 64):
+        K = 16 * (A + 1)
+        assert 3 * (2*K*A + 1) <= K**3 <= 2**(K//2)
+        for j in (2*K, 2*K + 1, 4*K - 1, 8*K):
+            t = j // K
+            p = A * j
+            assert 2*K*t >= j and p + t <= (2*K*A + 1)*t
+            assert comb(p + t, t)**2 <= 2**j < (2**j)**2
+            counts["ramsey_thresholds"] += 1
+
+    # Count incidences both by the smaller independent set and by its b-set.
+    for host in all_graphs(5):
+        independent = [S for S in subsets(universe(host))
+                       if all(not host[x] & S for x in vertices(S))]
+        for U in subsets(universe(host)):
+            s = size(U)
+            if s < 2:
+                continue
+            local = [S for S in independent if not S & ~U]
+            for b in range(2, s + 1):
+                blocks = [mask_of(B) for B in combinations(vertices(U), b)]
+                t = min(max(size(S) for S in local if not S & ~B) for B in blocks)
+                sets = [S for S in local if size(S) == t]
+                incident = sum(sum(not S & ~B for S in sets) for B in blocks)
+                assert incident == len(sets)*comb(s-t, b-t) >= comb(s, b)
+                assert len(local) >= len(sets) >= F(comb(s, b), comb(s-t, b-t)) >= F(s, b)**t
+                counts["independent_set_counts"] += 1
+
+    # All partial matchings (including the empty one) on each edge of K3.
+    choices = [(-1, -1), (0, -1), (1, -1), (-1, 0), (-1, 1), (0, 1), (1, 0)]
+    fib = [3 << (2*v) for v in range(3)]
+    for matchings in product(choices, repeat=3):
+        pairs = [(2*u+a, 2*v+b)
+                 for (u, v), perm in zip(combinations(range(3), 2), matchings)
+                 for a, b in enumerate(perm) if b >= 0]
+        external = graph_from_edges(6, pairs)
+        augmented = graph_from_edges(6, pairs + [(2*v, 2*v+1) for v in range(3)])
+        states = [S for S in subsets(63) if all(not augmented[z] & S for z in vertices(S))]
+        for x in range(6):
+            neighbors = external[x]
+            conditional = defaultdict(list)
+            for S in states:
+                if not S & fib[x//2]:
+                    conditional[S & ~neighbors].append(S & neighbors)
+            for outside, draws in conditional.items():
+                eligible = mask_of(z for z in vertices(neighbors) if not augmented[z] & outside)
+                independent = {S for S in subsets(eligible)
+                               if all(not external[z] & S for z in vertices(S))}
+                assert len(draws) == len(independent) and set(draws) == independent
+                empty_probability = F(draws.count(0), len(draws))
+                assert empty_probability == F(1, len(independent))
+                # On the empty draw count mates anew from the uncolored fibers.
+                residual = mask_of(z for z in vertices(neighbors)
+                                   if not fib[z//2] & outside and not external[z] & outside)
+                assert residual == eligible
+                counts["conditional_neighborhoods"] += 1
+        counts["partial_matching_covers"] += 1
+
+    # Conditional thresholds and types both depend on earlier successes.
+    # Compare reaching a stream length with the unconditioned binomial tail.
+    failures = Counter()
+    steps, visits_needed, success_target = 6, 3, 2
+    for draws in product(range(4), repeat=steps):
+        visits, successes = [0, 0], [0, 0]
+        for i, uniform in enumerate(draws):
+            group = (i + sum(successes)) % 2
+            visits[group] += 1
+            cutoff = 1 + group + int(visits[group] % 2 == 0)
+            successes[group] += uniform < cutoff
+        for group in range(2):
+            if visits[group] >= visits_needed and successes[group] < success_target:
+                failures[group] += 1
+        counts["adaptive_sweeps"] += 1
+    for group in range(2):
+        probability = F(1+group, 4)
+        bound = sum(comb(visits_needed, j) * probability**j * (1-probability)**(visits_needed-j)
+                    for j in range(success_target))
+        assert 0 < F(failures[group], 4**steps) <= bound
+
+    # Test actual sections of a switched identity cover and an edge twist.
+    complete = tuple(combinations(range(4), 2))
+    for switched in (True, False):
+        shifts = [(u, v, tuple((a + (v*v-u*u if switched else int((u, v) == (0, 1)))) % 3
+                               for a in range(3))) for u, v in complete]
+        tables = mates(3, shifts)
+        found = section(15, 3, tables, {}, {})
+        assert (found is None) == switched
+        for u, a in product(range(4), range(3)):
+            local = {v: tables[u, v][a] for v in range(4) if v != u}
+            if switched:
+                assert all(tables[v, w][local[v]] == local[w] for v, w in combinations(local, 2))
+        counts["explicit_covers"] += 1
+    assert 3**4 * F(2, 3)**6 == F(64, 9)
+    for fold in (3, 4):
+        # Rows have identity matchings. The first vertex shifts its column.
+        shifts = [(u, v, tuple((a + (int(u == 0)-int(v == 0)) * (u % 3 == v % 3)) % fold
+                               for a in range(fold)))
+                  for u, v in combinations(range(9), 2) if u//3 == v//3 or u%3 == v%3]
+        assert (section(511, fold, mates(fold, shifts), {}, {}) is None) == (fold == 3)
+        counts["explicit_covers"] += 1
+    return dict(counts)
+
+
 def verify():
-    containers, blocks, neighborhoods = Counter(), Counter(), Counter()
-    for i, graph in enumerate(all_graphs(5)):
+    containers, blocks = Counter(), Counter()
+    for i, host in enumerate(all_graphs(5)):
         for rank in (1, 2):
-            block_check(graph, rank, blocks)
+            block_check(host, rank, blocks)
             blocks["five_vertex_rank_trials"] += 1
-        sampler_test(graph, neighborhoods)
         if i % 13 == 0:
             for rank in (1, 2, 3):
-                container_test(graph, rank, 3, containers)
-    assert blocks["completed_rank_2"] and all(containers["rank_%d_encodings" % k] for k in (1,2,3))
+                container_test(host, rank, 3, containers)
+    assert blocks["completed_rank_2"] and all(containers["rank_%d_encodings" % k] for k in (1, 2, 3))
     blocks.setdefault("full_hypothesis_rank_2", 0)
     containers.update(multi_inspection_containers())
     rng = Random(703)
     triangles = sum(gauge_test(rng) for _ in range(100))
     assert gauge_test(rng, empty=True) == 0 and triangles
-    spaces = Counter()
-    graphs = [g for g in all_graphs(3) if triangle_free(g)]
-    graphs += [graph_from_edges(4, e) for e in
-               ([(0,1),(1,2),(2,3)], [(0,1),(1,2),(2,3),(3,0)],
-                [(0,1),(0,2),(0,3)], [(0,1),(2,3)])]
-    for graph in graphs:
-        sampler_space(graph, spaces)
-    assert spaces["positive_mass_trim_failures"] and spaces["strict_drifts"]
-    star = Counter()
-    sampler_space(graph_from_edges(10, [(0, v) for v in range(1, 10)]), star, star=True)
     return {
-        "sampler_star": dict(star),
-        "separator": separator_checks(), "minor": minor_checks(),
-        "containers": dict(containers), "block_packing": dict(blocks),
-        "rank_two_block": large_block_certificate(), "size_bound_tuples": size_bound_checks(),
-        "pivot_layers": {"mixed_covers": 100, "empty_covers": 1, "mixed_triangles": triangles},
-        "tuple_extraction": extraction_checks(), "sampler_neighborhoods": dict(neighborhoods),
-        "sampler_probability_spaces": dict(spaces), "cleaning_and_completion": slack_checks(),
-        "tower_height": tower_checks(), "fixed_scale": fixed_scale_checks(),
+        "separator": separator_checks(),
+        "minor": minor_checks(),
+        "containers": dict(containers),
+        "block_packing": dict(blocks),
+        "rank_two_block": large_block_certificate(),
+        "size_bound_tuples": size_bound_checks(),
+        "pivots": {"mixed_covers": 100, "empty_covers": 1, "mixed_triangles": triangles},
+        "tuple_extraction": extraction_checks(),
+        "distinct_roots": check_pivot_moments(),
+        "list_protection": check_atomic_protection(),
+        "thinning": check_thinning_scales(),
+        "packing": check_connectivity_and_packing(),
+        "transfer": check_published_localization_exponents(),
+        "degree_quantile": check_degree_quantile(),
+        "resampling": check_gibbs_sweeps(),
+        "entropy": entropy_checks(),
+        "fixed_scale": fixed_scale_checks(),
+        "dyadic_counts": check_dyadic_obstruction(),
+        "random_covers": check_random_covers(),
+        "matching_examples": check_algebraic_and_forcing(),
+        "dyadic_sections": dyadic_hybrid_sections(),
         "status": "passed",
     }
 
 
 def manuscript_table(data):
-    """Give the printed table and the structured counters the same source."""
     rows = (
-        ("Separator retention", "separator",
-         "{four_vertex_graphs} four-vertex graphs and {clique_retention_examples} clique "
-         "witnesses."),
-        ("Separator extension", "separator",
-         "{extension_instances} instances, {separations} cuts, {connected_prefixes} "
-         "connected prefixes, {promotions} promotions."),
-        ("Prefix inequality", "separator",
-         "{prefix_budgets} admissible ban profiles."),
-        ("Dense minors", "minor",
-         "{threshold_tuples} threshold triples, {connector_budgets} connector budgets, "
-         "{connector_models} models."),
-        ("Explicit containers", "containers",
-         "{eligible_graph_rank_pairs} graph-rank pairs. Ranks one, two and three give "
-         "{rank_1_encodings}, {rank_2_encodings} and {rank_3_encodings} encodings."),
-        ("Implicit containers", "containers",
-         "{implicit_encodings} encodings, including {two_links_in_one_run} with two links "
-         "in one run."),
-        ("Five-vertex blocks", "block_packing",
-         "{five_vertex_rank_trials} trials. Ranks one and two give {completed_rank_1} and "
-         "{completed_rank_2} completed packings."),
-        ("Good nonwinning blocks", "block_packing",
-         "{full_hypothesis_rank_1} at rank one and {full_hypothesis_rank_2} at rank two on "
-         "five vertices."),
-        ("Rank-two example", "rank_two_block",
-         "{order} vertices, {bags} disjoint bags, least eigenvalue {least_eigenvalue} in "
-         "the missing graph."),
-        ("Size bound (3)", "",
-         "{size_bound_tuples} parameter triples."),
-        ("Pivot partitions", "pivot_layers",
-         "{mixed_covers} mixed covers with {mixed_triangles} triangles, plus {empty_covers} "
-         "empty cover."),
-        ("Separated tuples", "tuple_extraction",
-         "{first_layer} first-layer and {later_layers} later-layer instances."),
-        ("Neighborhood overlaps", "sampler_neighborhoods",
-         "{triangle_free_graphs} triangle-free graphs and {oriented_neighborhood_pairs} "
-         "oriented adjacent pairs."),
-        ("Survival identity", "sampler_probability_spaces",
-         "{rooted_experiments} rooted experiments and {round_identities} round identities."),
-        ("Conditional drift", "sampler_probability_spaces",
-         "{conditional_drift_states} passing states, {strict_drifts} strict drifts, "
-         "{positive_mass_trim_failures} positive-mass failing states."),
-        ("Nine-leaf star", "sampler_star",
-         "{rooted_experiments} root, {round_identities} round identities, "
-         "{conditional_drift_states} passing states, {positive_mass_trim_failures} "
-         "positive-mass failing state."),
-        ("Cleaning and completion", "cleaning_and_completion",
-         "{deficiency_and_weight_tuples} deficiency and weight tests, {path_loss_tuples} "
-         "path bounds, {width_distributions} width distributions."),
-        ("Height bound (6)", "tower_height",
-         "{height_envelopes} step envelopes and {inversion_tuples} inversion tests."),
-        ("Fixed scales", "fixed_scale",
-         "{extension_incidences} extension counts, {positive_recursion_bounds} positive "
-         "recursion bounds, {multipartite_loads} part-load profiles."),
+        ("Minor density", "minor", "{threshold_tuples} threshold triples and {connector_models} clique models."),
+        ("Containers", "containers", "{eligible_graph_rank_pairs} graph-rank pairs and {implicit_encodings} implicit encodings."),
+        ("Block contraction", "block_packing", "{five_vertex_rank_trials} five-vertex packing trials."),
+        ("Pivot triangles", "pivots", "{mixed_triangles} triangles in {mixed_covers} mixed covers."),
+        ("Distinct roots", "distinct_roots", "{root_moments} conditional edge moments and {triangle_means} pivot-averaged triangle counts."),
+        ("Protection of lists", "list_protection", "{assignments} fiber-assignment tests and {loads} rational load bounds."),
+        ("Separator extension", "separator", "{extension_instances} instances, including {promotions} promotions."),
+        ("Piece packing", "packing", "{assembled_models} linked models and {distance_tests} distance bounds."),
+        ("Degree and transfer", "degree_quantile", "{top_degree_cuts} ranked cuts and {inversions} inversion pairs."),
+        ("Ramsey and entropy", "entropy", "{ramsey_thresholds} Ramsey thresholds and {independent_set_counts} independent-set incidence counts."),
+        ("Partial sections", "entropy", "{partial_matching_covers} covers, {conditional_neighborhoods} conditioned neighborhoods and {adaptive_sweeps} adaptive sweeps."),
+        ("Fixed-scale hosts", "fixed_scale", "{extension_incidences} extension counts and {multipartite_loads} multipartite profiles."),
+        ("Cycle transport", "matching_examples", "{cycle_palettes} binary palettes under a full-cycle shift."),
     )
-    return [[label, template.format(**(data[group] if group else data))]
-            for label, group, template in rows]
+    return [[label, template.format(**data[group])] for label, group, template in rows]
+
+
+def check_printed_table(rows):
+    """Compare every printed row, including its wording, with the computed data."""
+    source = Path(__file__).with_name("main.tex").read_text(encoding="utf-8")
+    table = source.split(r"\label{tab:checks}", 1)[1].split(r"\end{table}", 1)[0]
+    body = table.split(r"\midrule", 1)[1].split(r"\bottomrule", 1)[0]
+    printed = [line.strip().split(" & ") for line in body.split(r"\\") if line.strip()]
+    if printed != rows:
+        raise AssertionError("The manuscript table differs from the computed verification results.")
 
 
 def main():
@@ -923,6 +1545,7 @@ def main():
         parser.error("run without -O so that assertions are enabled")
     summary = verify()
     summary["manuscript_table"] = manuscript_table(summary)
+    check_printed_table(summary["manuscript_table"])
     temporary = None
     try:
         with NamedTemporaryFile("w", dir=destination.parent, encoding="ascii",

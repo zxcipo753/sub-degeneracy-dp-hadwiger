@@ -1,36 +1,33 @@
 # Proper correspondence coloring below the degeneracy scale for graphs with excluded clique minors
 
-Qian Peng (corresponding author, qianpeng@student.unimelb.edu.au) and Peiwei Wu. Preprint, December 10, 2026. Release v1.0.0. [Manuscript](sub_degeneracy_dp_hadwiger.pdf) | [TeX source](main.tex) | [Citation](CITATION.cff)
+Qian Peng (corresponding author, qianpeng@student.unimelb.edu.au) and Peiwei Wu. December 10, 2026. Release **v2.0.0**. [Manuscript](sub_degeneracy_dp_hadwiger.pdf) · [TeX source](main.tex) · [Citation](CITATION.cff) · [Zenodo concept DOI, all versions](https://doi.org/10.5281/zenodo.25026791)
+
+Author identifiers in byline order. [Qian Peng, ORCID](https://orcid.org/0009-0009-2486-2485) · [Peiwei Wu, ORCID](https://orcid.org/0009-0008-3096-1669)
 
 ## Results
 
-Write $h(G)$ for the Hadwiger number, $D(T)=T\sqrt{\ln T}$, and $\log^*$ for the base-two iterated logarithm. Unsubscripted logarithms are natural. For every fixed $\eta>0$, every graph with $h(G)<T$ satisfies
+Let $h(G)$ be the Hadwiger number, $D(T)=T\sqrt{\ln T}$ and $u(t)=\ln(\max\{e,\log^*t\})$, where the iterated logarithm has base two.
 
-$$
-\chi_{\mathrm{DP}}(G)=O_\eta\!\left(\frac{D(T)}{(\log(\log^*T))^{1/(78+\eta)}}\right)=o(D(T)).
-$$
+1. **Small order.** An $n$-vertex graph with $h(J)\le Bn/\sqrt{\ln n}$ satisfies $\chi_{\mathrm{DP}}(J)=O_B(n/u(n))$. For a cover of fold $L$ and $\Delta(J)\le M\le n$, write $R=n/L$ and $b=M/L$. When $R\ge2$ and $b\ge1$, the condition $u(n)\ge C_B(1+b+\ln R)$ suffices for a proper section. Counting edges at distinct colors of a fiber controls the high-degree colors lost in thinning. The remaining triangle-free cover can be colored after the exceptional fibers have been assigned labels.
+2. **Arbitrary order.** For each fixed $\eta>0$, every graph with $h(G)<T$, $T\ge3$, satisfies $\chi_{\mathrm{DP}}(G)=O_\eta(D(T)/u(T)^{1/(3+\eta)})$. Packing pieces by minor order gives a general transfer exponent $1/(4+\eta)$. Precoloring the highest-degree vertices and using the degree-sensitive bound gives $1/(3+\eta)$. The proof uses published density and linkage theorems, with the separator and packing arguments given in the manuscript.
+3. **Local entropy and growing cliques.** For a color $x$, let $D_x$ be its external cover neighborhood. If $\ln i(H[U])\ge\eta(\ln |U|)^2$ whenever $U\subseteq D_x$ and $|U|\ge e^{\sqrt{\ln n}}$, then lists of size $C_\eta n/\sqrt{\ln n}$ suffice. This gives $\chi_{\mathrm{DP}}(J)=O_D(n/\sqrt{\ln n})$ for every host with $\omega(J)\le D\sqrt{\ln n}$. The same scale follows from a fixed positive missing-edge density on neighborhood subsets down to size $e^{\sqrt{\ln n}/4}$. In an uncolorable cover of fold $k=\omega(n/\sqrt{\ln n})$, some fiber has all but $o(k)$ colors each in a coherent matching clique of size $\omega(\sqrt{\ln n})$.
+4. **Fixed-scale missing edges.** Positive missing-edge density on every fixed positive order fraction gives $\chi_{\mathrm{DP}}(J)=o(n)$ uniformly. A diagonal family of balanced complete multipartite graphs has this coloring conclusion although its whole-graph missing fraction tends to zero.
 
-The bound is for proper correspondence coloring at arbitrary order and maximum degree. Its small-order input gives $\chi_{\mathrm{DP}}(J)=O_B(n/(\log(\log^* n))^{1/13})$ whenever $h(J)\le Bn/\sqrt{\ln n}$. Contracting connected sets in disjoint random blocks supplies independent sets. Transversal boxes and a local sampler then produce mutually compatible pairs of entries in most fibers. The remaining fibers are colored from their original lists.
-
-Theorem 3 includes the separator extension, packing proof and quantitative transfer from the earlier Peng-Wu paper. The packing uses published density and linkage theorems. [Small-witness reduction, Zenodo](https://doi.org/10.5281/zenodo.25023309)
-
-Theorem 4 gives uniform sublinear correspondence colorability for families with positive missing-edge density on every fixed positive order fraction. A diagonal family of balanced complete multipartite graphs shows that the condition is sufficient but can fail even when the correspondence chromatic ratio tends to zero. The manuscript also identifies the tower-height loss and the obstacle to an online correspondence version.
+The small-order exponent rises from $1/13$ to $1$. At arbitrary order the change from $1/(78+\eta)$ to $1/(3+\eta)$ gives a factor of 26 in the limiting exponent as $\eta$ tends to zero. The unrestricted linear bound in the excluded clique-minor order remains open. [Preceding edition](https://doi.org/10.5281/zenodo.25026792) · [Small-witness reduction](https://doi.org/10.5281/zenodo.25023309)
 
 ## Reproduce the finite checks
 
-Use Python 3.8 or later from the repository root. The verifier uses the standard library, a fixed random seed for the mixed covers, and integer or rational comparisons. It atomically replaces the output only after all assertions pass. [Verification program](verify_sub_degeneracy_dp_hadwiger.py) | [Exact counts](verification_summary.json)
+From the repository root, run the standard-library verifier with Python 3.8 or later. It compares every row of the manuscript's verification table with its computed data before writing the JSON. The checks use exact integers, rational probabilities and fixed seeds for the finite examples. The manuscript supplies the asymptotic proofs. [Program](verify_sub_degeneracy_dp_hadwiger.py) · [Results](verification_summary.json)
 
 ```sh
 PYTHONHASHSEED=17 python3 -W error verify_sub_degeneracy_dp_hadwiger.py
-PYTHONHASHSEED=913 python3 -W error verify_sub_degeneracy_dp_hadwiger.py --output /tmp/verify_913.json
-cmp verification_summary.json /tmp/verify_913.json
+PYTHONHASHSEED=913 python3 -W error verify_sub_degeneracy_dp_hadwiger.py --output /tmp/dp_verification_913.json
+cmp verification_summary.json /tmp/dp_verification_913.json
 ```
-
-The text of Table 2 is reproduced in the JSON under `manuscript_table`. These include state-by-state enumeration of ordinary and forced sampler transitions, actual failed trims, container decoding, connected packings, and exact exponent comparisons for the size and height bounds. The manuscript proves the asymptotic estimates analytically.
 
 ## Build the manuscript
 
-The diagram and tables are typeset from the single TeX source. With Tectonic 0.17.0 the release build is
+Tectonic 0.17.0 builds the manuscript, including its diagram and verification table, from the single TeX source.
 
 ```sh
 SOURCE_DATE_EPOCH=1796860800 tectonic -X compile main.tex --keep-logs
@@ -39,6 +36,4 @@ rm main.log
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-The manifest covers the eight other release files. The deposit metadata selects the manuscript PDF as the preview. [Checksums](SHA256SUMS.txt) | [Zenodo metadata](.zenodo.json)
-
-The manuscript and accompanying files are available under Creative Commons Attribution 4.0 International. [License](LICENSE)
+The manifest covers all eight release files. The license is Creative Commons Attribution 4.0 International. [Checksums](SHA256SUMS.txt) · [License](LICENSE) · [Zenodo metadata](.zenodo.json)
